@@ -161,7 +161,8 @@ export const vimConfig: Lesson = {
         paragraph(
           'Leader is a key you choose to start your own commands with, so that they do not get in the ' +
             "way of Vim's. `let mapleader = ' '` makes it [SPACE], which on this keyboard is right under " +
-            'your left thumb, and does nothing important in Normal mode.',
+            'your left thumb. In Normal mode Space only moves the cursor right, as `l` does, so you lose ' +
+            'nothing.',
         ),
         paragraph(
           '`autocmd` runs a command when something happens. `autocmd FileType css setlocal ' +

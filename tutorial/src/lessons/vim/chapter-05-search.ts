@@ -132,7 +132,9 @@ export const vimSearch: Lesson = {
             'return { orders, metadata };',
           ),
           fileType: 'typescript',
-          hint: '* searches for the whole word under the cursor. Then cw once, and n with the dot.',
+          hint:
+            '* searches for the whole word under the cursor. Then cw once, and n with the dot. After the ' +
+            'last match, n goes round to the first one, in line 1.',
           solution: ['*', 'cworders<Esc>', 'n.', 'n.', 'n.', 'n.'],
         },
       ],

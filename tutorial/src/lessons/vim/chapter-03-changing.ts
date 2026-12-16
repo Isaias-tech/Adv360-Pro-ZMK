@@ -95,8 +95,9 @@ export const vimChanging: Lesson = {
       text: [
         paragraph(
           '`c` takes a motion as `d` does, and leaves you in Insert mode. `cw` changes a word, `ct(` ' +
-            'everything up to the parenthesis, `C` the rest of the line, `cc` the whole line without ' +
-            'its indent. The change ends with [ESC].',
+            'everything up to the parenthesis, `C` the rest of the line, `cc` the whole line. `cc` keeps ' +
+            'the indent only if the setting `autoindent` is on, as it is in this course. The change ends ' +
+            'with [ESC].',
         ),
         paragraph(
           'One exception to remember: `cw` stops at the end of the word and keeps the space, ' +

@@ -11,7 +11,7 @@ export const vimFiles: Lesson = {
   keyTable: [
     { keys: ':e file', meaning: 'open a file, or make a new one' },
     { keys: ':ls :b cart', meaning: 'list the open files, go to the one with cart in its name' },
-    { keys: '<C-6>', meaning: 'the file you were in before' },
+    { keys: '<C-6> :b#', meaning: 'the file you were in before, in two ways' },
     { keys: ':find file', meaning: 'open a file from any folder in path' },
     { keys: ':sp :vs', meaning: 'split the window: one above the other, side by side' },
     { keys: '<C-w>h j k l', meaning: 'go to the window in that direction' },
@@ -72,7 +72,11 @@ export const vimFiles: Lesson = {
                 ':w.',
             },
             { text: 'Type :ls and Enter: two files are open, and % marks this one. Enter goes on.' },
-            { text: 'Press Ctrl+6, twice. Then try :b old and Enter.' },
+            {
+              text:
+                'Press Ctrl+6, twice. If it does nothing, type :b# and Enter instead. Then try :b old ' +
+                'and Enter.',
+            },
             { text: 'Quit everything with :qa and Enter. Then look:' },
             { command: 'grep -n round price.ts' },
             { text: 'It finds the function in price.ts, in lines 3 and 4.' },
