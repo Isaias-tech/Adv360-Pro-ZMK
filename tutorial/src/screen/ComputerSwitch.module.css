@@ -1,0 +1,41 @@
+.switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choice {
+  gap: 8px;
+}
+
+.choice:not([data-current]) {
+  color: var(--ink-2);
+}
+
+/* The same mark as in the list of layers: empty, or filled for the one chosen. */
+.choice::before {
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid var(--edge);
+  content: '';
+}
+
+.choice[data-current]::before {
+  border-color: var(--ink);
+  background: var(--ink);
+}
+
+.choice:has(:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+  .choice[data-current]::before {
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+}

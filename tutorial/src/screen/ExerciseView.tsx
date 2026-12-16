@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import type { FocusEvent, ReactNode } from 'react';
+import { SYSTEM_NAMES } from '../computer/computer.ts';
 import { BASE_LAYER, cueChord, keyboard } from '../keyboard/index.ts';
 import type { Exercise } from '../lessons/types.ts';
 import { expectedCue, pageCanSee } from '../practice/index.ts';
@@ -11,6 +12,7 @@ import { PauseBar } from './PauseBar.tsx';
 import type { PauseReason } from './PauseBar.tsx';
 import { PracticeArea, currentChord } from './practice/PracticeArea.tsx';
 import { StepInstruction } from './StepInstruction.tsx';
+import { useComputer } from './useComputer.ts';
 import { useExercise } from './useExercise.ts';
 import type { FullScreen } from './useFullScreen.ts';
 import { useHeldKeys } from './useHeldKeys.ts';
@@ -115,7 +117,8 @@ function useCloseWarning(isNeeded: boolean) {
 export function ExerciseView({ exercise, explanation, fullScreen, onPassed, onNext }: Props) {
   const { practice, mark, wrongLayout, inputs, sendInput, reportWrongLayout, restart } =
     useExercise(exercise);
-  const { held, heldRef } = useHeldKeys();
+  const { computer } = useComputer();
+  const { held, heldRef } = useHeldKeys(computer);
   const [pause, setPause] = useState<PauseReason | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [helpsShown, setHelpsShown] = useState(0);
@@ -193,7 +196,7 @@ export function ExerciseView({ exercise, explanation, fullScreen, onPassed, onNe
     ? cueChord(keyboard, vimChord)
     : expectedCue(keyboard, exercise, practice);
   const chord = currentChord(exercise, practice);
-  const lines = isPassed ? [] : exerciseLines(exercise, chord);
+  const lines = isPassed ? [] : exerciseLines(exercise, chord, computer);
 
   const onBlur = (event: FocusEvent) => {
     const next = event.relatedTarget;
@@ -215,9 +218,10 @@ export function ExerciseView({ exercise, explanation, fullScreen, onPassed, onNe
 
   let message = '';
   if (wrongLayout) {
-    message = wrongLayoutWords(layout, fullScreen.isOn);
+    message = wrongLayoutWords(layout, fullScreen.isOn, computer);
   } else if (practice.mistake) {
     message = mistakeWords(practice.mistake, {
+      computer,
       layout,
       isFullScreen: fullScreen.isOn,
       text: practice.text,
@@ -307,7 +311,7 @@ export function ExerciseView({ exercise, explanation, fullScreen, onPassed, onNe
             <div className={styles.actions}>
               {offersCount && (
                 <>
-                  <p>Did the browser or Windows take it? Then it worked.</p>
+                  <p>Did the browser or {SYSTEM_NAMES[computer]} take it? Then it worked.</p>
                   <button type="button" className="button-secondary" onClick={countIt}>
                     Count it
                   </button>

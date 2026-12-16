@@ -1,8 +1,9 @@
+import type { Computer } from '../computer/computer.ts';
 import { FINGERS } from './fingers.ts';
 import type { Finger, Hand } from './fingers.ts';
 import { KEYMAP_FILE, parseKeymap } from './keymap.ts';
 import type { Action, Layer } from './keymap.ts';
-import { keyInfo, keyName } from './keys.ts';
+import { keyLabel, keyName } from './keys.ts';
 import type { KeyName } from './keys.ts';
 import { signsOnKey } from './layouts.ts';
 import type { Layout } from './layouts.ts';
@@ -81,8 +82,9 @@ export function buildKeyboard(keymapText: string, geometry: readonly GeometryEnt
     }
   }
 
+  // Only "above Del" and "above Enter" use it, and those keys have one name on every computer.
   const nameAt = (position: number) =>
-    actionName(parsedLayers[BASE_LAYER]!.actions[position]!, parsedLayers);
+    actionName(parsedLayers[BASE_LAYER]!.actions[position]!, parsedLayers, 'windows');
 
   const keys = geometry.map((entry, position) => ({
     position,
@@ -132,10 +134,14 @@ const BINDING_NAMES: Record<string, string> = {
 };
 
 /** How a sentence names what a key does; empty for a key that does nothing. */
-export function actionName(action: Action, layers: readonly Layer[]): string {
+export function actionName(
+  action: Action,
+  layers: readonly Layer[],
+  computer: Computer,
+): string {
   switch (action.kind) {
     case 'key':
-      return keyName(action.key);
+      return keyName(action.key, computer);
     case 'hold-layer':
     case 'toggle-layer':
       return layerName(action.layer, layers);
@@ -160,18 +166,25 @@ export interface KeyFace {
 
 const DANGEROUS_BEHAVIORS = ['&bootloader', '&bt', '&studio_unlock'];
 
-export function keyFace(keyboard: Keyboard, key: KeyData, layer: number, layout: Layout = 'us'): KeyFace {
+export function keyFace(
+  keyboard: Keyboard,
+  key: KeyData,
+  layer: number,
+  computer: Computer,
+  layout: Layout = 'us',
+): KeyFace {
   const action = actionOnLayer(key, layer);
   if (action.kind === 'key') {
     const signs = signsOnKey(action.key, layout);
     return {
       action,
-      label: signs?.label ?? keyInfo(action.key).label,
+      label: signs?.label ?? keyLabel(action.key, computer),
       shiftedLabel: signs?.shiftedLabel ?? null,
       neverPress: false,
     };
   }
   const neverPress =
     action.kind === 'other' && DANGEROUS_BEHAVIORS.includes(action.raw.split(' ')[0] ?? '');
-  return { action, label: actionName(action, keyboard.layers), shiftedLabel: null, neverPress };
+  const label = actionName(action, keyboard.layers, computer);
+  return { action, label, shiftedLabel: null, neverPress };
 }

@@ -11,7 +11,7 @@ import { actionName, buildKeyboard } from './keyboard.ts';
 function cues(chord: Chord, from = keyboard) {
   return cueChord(from, chord).cues.map(({ role, keys }) => ({
     role,
-    keys: keys.map((key) => `${key.hand} ${actionName(key.actions[0]!, from.layers)}`),
+    keys: keys.map((key) => `${key.hand} ${actionName(key.actions[0]!, from.layers, 'windows')}`),
   }));
 }
 

@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import type { CSSProperties, KeyboardEvent, RefObject } from 'react';
+import type { ChangeEvent, CompositionEvent, CSSProperties, KeyboardEvent, RefObject } from 'react';
 import type { Keystroke } from '../../keyboard/index.ts';
 import type { TextExercise } from '../../lessons/types.ts';
 import type { PracticeProps } from './props.ts';
@@ -24,7 +24,7 @@ export function TextPractice({ exercise, state, onInput, heldRef, describedBy }:
   const fieldId = useId();
   const wantedId = useId();
   const isEdit = exercise.start !== undefined;
-  const language = exercise.layout === 'es' ? 'es' : 'en';
+  const language = (exercise.layout ?? 'us') === 'us' ? 'en' : 'es';
 
   useEffect(() => {
     const at = exercise.cursor ?? (exercise.start ?? '').length;
@@ -34,6 +34,22 @@ export function TextPractice({ exercise, state, onInput, heldRef, describedBy }:
   const change = (next: string) => {
     setText(next);
     onInput({ type: 'text', text: next, lastKey: lastKey.current, capsLock: capsLock.current });
+  };
+
+  // macOS writes a waiting accent into the text already, as a composition: it is judged with its letter.
+  const onChange = (event: ChangeEvent<HTMLTextAreaElement>) => {
+    const { nativeEvent } = event;
+    const isComposing = nativeEvent instanceof InputEvent && nativeEvent.isComposing;
+    if (isComposing && state.accentPending) {
+      setText(event.target.value);
+    } else {
+      change(event.target.value);
+    }
+  };
+  const onCompositionEnd = (event: CompositionEvent<HTMLTextAreaElement>) => {
+    if (state.accentPending) {
+      change(event.currentTarget.value);
+    }
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -89,7 +105,8 @@ export function TextPractice({ exercise, state, onInput, heldRef, describedBy }:
         autoComplete="off"
         autoCorrect="off"
         onKeyDown={onKeyDown}
-        onChange={(event) => change(event.target.value)}
+        onChange={onChange}
+        onCompositionEnd={onCompositionEnd}
       />
     </div>
   );

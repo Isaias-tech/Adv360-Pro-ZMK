@@ -1,11 +1,12 @@
 import { expect, test } from 'vitest';
+import { COMPUTERS } from '../computer/computer.ts';
 import type { KeyName } from '../keyboard/index.ts';
 import { columns } from './columns.ts';
 import { movedKeys } from './moved-keys.ts';
 import { lessonExercises } from './types.ts';
 
-test('every key that moved has an exercise that shows it', () => {
-  const shown = lessonExercises(movedKeys).flatMap((exercise) =>
+test.each(COMPUTERS)('%s: every key that moved has an exercise that shows it', (computer) => {
+  const shown = lessonExercises(movedKeys(computer)).flatMap((exercise) =>
     exercise.kind === 'keys' && exercise.cue !== 'from-memory'
       ? exercise.steps.map(({ key }) => key)
       : [],
@@ -16,6 +17,6 @@ test('every key that moved has an exercise that shows it', () => {
   expect(shown).toEqual(expect.arrayContaining(moved));
 });
 
-test('it is longer than the home row lesson', () => {
-  expect(lessonExercises(movedKeys).length).toBeGreaterThan(lessonExercises(columns).length);
+test.each(COMPUTERS)('%s: it is longer than the home row lesson', (computer) => {
+  expect(lessonExercises(movedKeys(computer)).length).toBeGreaterThan(lessonExercises(columns).length);
 });

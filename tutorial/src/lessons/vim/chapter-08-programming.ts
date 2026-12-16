@@ -1,8 +1,10 @@
+import { forComputer } from '../../computer/computer.ts';
+import type { Computer } from '../../computer/computer.ts';
 import type { Lesson } from '../types.ts';
 import { pasteAdvice, practiceFolder, startVim } from './practice-folder.ts';
 import { lines, paragraph } from './text.ts';
 
-export const vimProgramming: Lesson = {
+export const vimProgramming = (computer: Computer): Lesson => ({
   id: 'vim-programming',
   track: 'vim',
   title: 'Vim 8: Programming',
@@ -135,7 +137,11 @@ export const vimProgramming: Lesson = {
         paragraph(
           'While you insert, Ctrl with n completes the word from what is in your open files, and Ctrl ' +
             'with p looks backwards. Ctrl with x starts other kinds: then Ctrl with f is for the name ' +
-            'of a file. In Chrome, Ctrl+N opens a window, so this is for the real Vim.',
+            'of a file. ' +
+            forComputer(computer, {
+              windows: 'In Chrome, Ctrl+N opens a window, so this is for the real Vim.',
+              mac: 'This is for the real Vim.',
+            }),
         ),
       ],
       exercises: [
@@ -145,7 +151,7 @@ export const vimProgramming: Lesson = {
           ask: 'Indent a file, then write one line with completion only',
           place: 'Vim in Git Bash',
           steps: [
-            { text: `Paste this in Git Bash. ${pasteAdvice}` },
+            { text: `Paste this in Git Bash. ${pasteAdvice[computer]}` },
             {
               command: practiceFolder('indent', {
                 'settings.json': ['{}'],
@@ -194,8 +200,14 @@ export const vimProgramming: Lesson = {
         paragraph(
           'To reach a declaration in any file, Vim uses tags: a list of names made by a program ' +
             'called ctags. Then Ctrl with the closing square bracket jumps to it and Ctrl with t comes ' +
-            'back. ctags does not come with Git, so this course does not practise it. Vim uses the same ' +
-            'two keys in its help, where you meet them in chapter 9.',
+            'back. ' +
+            forComputer(computer, {
+              windows: 'ctags does not come with Git, so this course does not practise it. ',
+              mac:
+                'The ctags of macOS was made for C and finds only some of the names in JavaScript, so ' +
+                'this course does not practise it. ',
+            }) +
+            'Vim uses the same two keys in its help, where you meet them in chapter 9.',
         ),
       ],
       exercises: [
@@ -438,4 +450,4 @@ export const vimProgramming: Lesson = {
       ],
     },
   ],
-};
+});

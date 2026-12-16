@@ -10,6 +10,7 @@ import { FullScreenButton } from './FullScreenButton.tsx';
 import styles from './LessonScreen.module.css';
 import { LessonTicks } from './LessonTicks.tsx';
 import { CannotSaveNotice } from './Notice.tsx';
+import { useComputer } from './useComputer.ts';
 import type { FullScreen } from './useFullScreen.ts';
 import type { ProgressControl } from './useProgress.ts';
 import { LAYOUT_NAMES } from './words.ts';
@@ -21,6 +22,7 @@ interface Props {
 }
 
 export function LessonScreen({ lesson, progress, fullScreen }: Props) {
+  const { computer } = useComputer();
   const exercises = lessonExercises(lesson);
   const { passedExercises } = progress.progress;
   const [index, setIndex] = useState(() => resumeIndex(lesson, progress.progress));
@@ -75,7 +77,7 @@ export function LessonScreen({ lesson, progress, fullScreen }: Props) {
           Lessons
         </a>
         <h1 className={styles.title}>
-          <span className={styles.number}>{lessonNumber(lesson)}</span> {lesson.title}
+          <span className={styles.number}>{lessonNumber(lesson, computer)}</span> {lesson.title}
         </h1>
         <LessonTicks
           exercises={exercises}

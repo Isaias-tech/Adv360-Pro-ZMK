@@ -1,8 +1,9 @@
+import type { Computer } from '../../computer/computer.ts';
 import type { Lesson } from '../types.ts';
 import { pasteAdvice, practiceFolder, startVim } from './practice-folder.ts';
 import { lines, paragraph } from './text.ts';
 
-export const vimObjects: Lesson = {
+export const vimObjects = (computer: Computer): Lesson => ({
   id: 'vim-objects',
   track: 'vim',
   title: 'Vim 4: Text objects and selections',
@@ -184,7 +185,7 @@ export const vimObjects: Lesson = {
           note: 'The editor in this page cannot read HTML tags. Vim can.',
           place: 'Vim in Git Bash',
           steps: [
-            { text: `Paste this in Git Bash. ${pasteAdvice}` },
+            { text: `Paste this in Git Bash. ${pasteAdvice[computer]}` },
             {
               command: practiceFolder('tags', {
                 'menu.html': [
@@ -407,4 +408,4 @@ export const vimObjects: Lesson = {
       ],
     },
   ],
-};
+});

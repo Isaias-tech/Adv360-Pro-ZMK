@@ -10,6 +10,11 @@ export interface Lesson {
   title: string;
   /** The id of the lesson that opens this one; null for the first. */
   needs: string | null;
+  /**
+   * Set on a Mac version whose exercises are not the Windows ones. Each version is then finished by
+   * itself, and either one opens the next lesson.
+   */
+  finishedApart?: boolean;
   /** One sentence for the end of the lesson. */
   outcome: string;
   parts: LessonPart[];
@@ -51,13 +56,16 @@ export type Statement =
   | { layerKeys: string; are: { hand: Hand; place: string }[] };
 
 interface ExerciseBase {
-  /** Kept in the saved progress: unique over all lessons; never change or reuse it. */
+  /**
+   * Kept in the saved progress: unique over all lessons; never change or reuse it. The Windows and the
+   * Mac version share it only when they ask for the same keys; otherwise the Mac one starts with `mac-`.
+   */
   id: string;
   /** The short line shown large. */
   ask: string;
   /** One sentence under it. */
   note?: string;
-  /** The Windows layout it needs: `us` when absent. */
+  /** The layout it needs in Windows or macOS: `us` when absent. */
   layout?: Layout;
   /** Addresses that document the shortcuts in it. */
   sources?: string[];
@@ -69,7 +77,7 @@ export interface KeysExercise extends ExerciseBase {
   steps: Chord[];
   /** `shown` when absent. */
   cue?: 'shown' | 'from-memory';
-  /** The browser or Windows may take it, so the owner can also confirm it. */
+  /** The browser, Windows or macOS may take it, so the owner can also confirm it. */
   canBeTaken?: boolean;
 }
 
@@ -124,13 +132,13 @@ export type SelfCheckStep = { text: string } | { command: string };
 /** Something the page cannot see, or that would close or leave it. The owner confirms it. */
 export interface SelfCheckExercise extends ExerciseBase {
   kind: 'self-check';
-  /** Where to do it: "Windows", "Vim in Git Bash". */
+  /** Where to do it: "Windows", "Vim in Terminal". */
   place: string;
   /** What pressing it here would do: "switch to another window". */
   effect?: string;
   /** With the keyboard locked, the page can see this chord after all. */
   chord?: Chord;
-  /** Windows takes the chord even then: it is only shown. */
+  /** Windows or macOS takes the chord even then: it is only shown. */
   alwaysTaken?: boolean;
   /** Shown instead of a chord, for a key with no name here: its raw text in the keymap. */
   binding?: string;

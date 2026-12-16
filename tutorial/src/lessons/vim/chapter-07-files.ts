@@ -1,8 +1,10 @@
+import { forComputer } from '../../computer/computer.ts';
+import type { Computer } from '../../computer/computer.ts';
 import type { Lesson } from '../types.ts';
 import { pasteAdvice, practiceFolder, startVim } from './practice-folder.ts';
 import { lines, paragraph } from './text.ts';
 
-export const vimFiles: Lesson = {
+export const vimFiles = (computer: Computer): Lesson => ({
   id: 'vim-files',
   track: 'vim',
   title: 'Vim 7: Many files',
@@ -47,7 +49,7 @@ export const vimFiles: Lesson = {
           ask: 'Copy a function from one file to another',
           place: 'Vim in Git Bash',
           steps: [
-            { text: `Paste this in Git Bash. ${pasteAdvice}` },
+            { text: `Paste this in Git Bash. ${pasteAdvice[computer]}` },
             {
               command: practiceFolder('buffers', {
                 'old.ts': [
@@ -130,7 +132,11 @@ export const vimFiles: Lesson = {
         ),
         paragraph(
           'W is under your left ring finger, so hold the right [RCTRL] for it. Let both go, then press ' +
-            'the letter. Do this only in the real Vim: in Chrome, Ctrl+W closes the tab.',
+            'the letter. ' +
+            forComputer(computer, {
+              windows: 'Do this only in the real Vim: in Chrome, Ctrl+W closes the tab.',
+              mac: 'Do this in the real Vim: the editor in this page has one window only.',
+            }),
         ),
         paragraph(
           'A tab page is a whole arrangement of windows, not a file. `:tabe name` opens one, `gt` and ' +
@@ -346,4 +352,4 @@ export const vimFiles: Lesson = {
       ],
     },
   ],
-};
+});

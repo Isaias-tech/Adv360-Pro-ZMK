@@ -1,12 +1,15 @@
+import type { Computer } from '../computer/computer.ts';
 import { holding, keys } from './steps.ts';
+import { withHelp } from './text-help.ts';
 import type { Lesson } from './types.ts';
 import { code, words } from './words.ts';
 
-export const movedKeys: Lesson = {
+export const movedKeys = (computer: Computer): Lesson => ({
   id: 'moved-keys',
   track: 'main',
   title: 'Moved keys and arrows',
   needs: 'modifiers',
+  finishedApart: computer === 'mac',
   outcome: 'You find the arrows, the brackets and Esc without looking for them.',
   parts: [
     {
@@ -47,16 +50,27 @@ export const movedKeys: Lesson = {
           cue: 'from-memory',
           steps: keys('LEFT', 'UP', 'RIGHT', 'DOWN', 'DOWN', 'LEFT', 'UP', 'RIGHT'),
         },
-        {
-          id: 'arrows-edit',
-          kind: 'text',
-          ask: 'Make each line end in a comma',
-          start: 'red\ngreen\nblue,',
-          cursor: 3,
-          expected: 'red,\ngreen,\nblue,',
-          hint: 'Type the comma, then Down and End.',
-          solution: 'Comma, Down, End, comma.',
-        },
+        withHelp(
+          computer,
+          {
+            id: 'arrows-edit',
+            kind: 'text',
+            ask: 'Make each line end in a comma',
+            start: 'red\ngreen\nblue,',
+            cursor: 3,
+            expected: 'red,\ngreen,\nblue,',
+          },
+          {
+            windows: {
+              hint: 'Type the comma, then Down and End.',
+              solution: 'Comma, Down, End, comma.',
+            },
+            mac: {
+              hint: 'Type the comma, then Down and Cmd+Right.',
+              solution: 'Comma, Down, Cmd+Right, comma.',
+            },
+          },
+        ),
       ],
     },
     {
@@ -172,4 +186,4 @@ export const movedKeys: Lesson = {
       ],
     },
   ],
-};
+});

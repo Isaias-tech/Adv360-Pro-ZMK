@@ -2,8 +2,9 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent, RefObject } from 'react';
 import type { MouseExercise } from '../../lessons/types.ts';
 import type { PracticeProps } from '../practice/props.ts';
+import { useComputer } from '../useComputer.ts';
 import { reallyDown } from '../useHeldKeys.ts';
-import { SCENE_SIZE, click, drag, meaningOf, startScene, wheel } from './scene.ts';
+import { SCENE_SIZE, click, drag, heldWords, meaningOf, startScene, wheel } from './scene.ts';
 import type { Meaning, Outcome, Point, Scene, Target } from './scene.ts';
 import { Shapes } from './Shapes.tsx';
 import styles from './MousePractice.module.css';
@@ -39,33 +40,14 @@ function targetOf(element: EventTarget | null): Target | null {
   return shape ? { shape, part } : null;
 }
 
-function heldWords({ pans, copies, isShift, isCtrl }: Meaning): string {
-  if (pans) {
-    return 'Space is down: a drag moves the view.';
-  }
-  if (copies && isShift) {
-    return 'Alt and Shift are down: a drag leaves a copy, in a straight line.';
-  }
-  if (copies) {
-    return 'Alt is down: a drag leaves a copy.';
-  }
-  if (isShift) {
-    return 'Shift is down: a click adds, a drag stays straight.';
-  }
-  if (isCtrl) {
-    return 'Ctrl is down: a click reaches inside, the wheel zooms.';
-  }
-  return 'No key is down: a click selects, a drag moves.';
-}
-
-function cursorFor({ pans, copies, isCtrl }: Meaning): string {
+function cursorFor({ pans, copies, isCtrlOrCmd }: Meaning): string {
   if (pans) {
     return 'grab';
   }
   if (copies) {
     return 'copy';
   }
-  return isCtrl ? 'pointer' : 'default';
+  return isCtrlOrCmd ? 'pointer' : 'default';
 }
 
 /** A small canvas that answers to the mouse and the held keys as a design program does. */
@@ -75,6 +57,7 @@ export function MousePractice(props: MousePracticeProps) {
 
 function Canvas(props: MousePracticeProps) {
   const { exercise, state, paused, onInput, held, heldRef, labelledBy, describedBy } = props;
+  const { computer } = useComputer();
   const [scene, setScene] = useState<Scene>(() => startScene(exercise));
   const [gesture, setGesture] = useState<Gesture | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -94,7 +77,7 @@ function Canvas(props: MousePracticeProps) {
   };
 
   const outcomeOf = ({ target, from, to, isDrag, held: kept }: Gesture): Outcome => {
-    const meaning = meaningOf(kept);
+    const meaning = meaningOf(kept, computer);
     return isDrag
       ? drag(scene, target, { x: to.x - from.x, y: to.y - from.y }, meaning)
       : click(scene, target, meaning);
@@ -145,7 +128,8 @@ function Canvas(props: MousePracticeProps) {
   });
 
   const onWheel = useEffectEvent((event: WheelEvent) => {
-    if (exercise.action !== 'wheel' && !event.ctrlKey) {
+    const isCmd = computer === 'mac' && event.metaKey;
+    if (exercise.action !== 'wheel' && !event.ctrlKey && !isCmd) {
       return;
     }
     event.preventDefault();
@@ -155,7 +139,7 @@ function Canvas(props: MousePracticeProps) {
     const down = reallyDown(heldRef.current, event);
     setNotice(null);
     wheelHeld.current = wheelHeld.current?.filter((code) => down.includes(code)) ?? down;
-    setScene((current) => wheel(current, toScene(event), event.deltaY, meaningOf(down)));
+    setScene((current) => wheel(current, toScene(event), event.deltaY, meaningOf(down, computer)));
     clearTimeout(wheelTimer.current);
     wheelTimer.current = setTimeout(() => endWheel(), WHEEL_END);
   });
@@ -214,7 +198,7 @@ function Canvas(props: MousePracticeProps) {
     }
   };
 
-  const meaning = meaningOf(gesture?.held ?? held);
+  const meaning = meaningOf(gesture?.held ?? held, computer);
   const shown = gesture?.isDrag ? outcomeOf(gesture).scene : scene;
 
   return (
@@ -243,7 +227,7 @@ function Canvas(props: MousePracticeProps) {
           <Shapes scene={shown} />
         </svg>
         <p className={styles.state} aria-hidden>
-          {notice ? <span className={styles.notice}>{notice}</span> : <span>{heldWords(meaning)}</span>}
+          {notice ? <span className={styles.notice}>{notice}</span> : <span>{heldWords(meaning, computer)}</span>}
           <span>{Math.round(shown.view.zoom * 100)}%</span>
         </p>
       </div>

@@ -1,3 +1,5 @@
+import type { Computer } from '../../computer/computer.ts';
+import { keyName } from '../../keyboard/index.ts';
 import type { MouseExercise } from '../../lessons/types.ts';
 
 export interface Point {
@@ -36,7 +38,8 @@ export interface Meaning {
   pans: boolean;
   copies: boolean;
   isShift: boolean;
-  isCtrl: boolean;
+  /** Ctrl in Windows, Cmd on a Mac: a click reaches inside and the wheel zooms. */
+  isCtrlOrCmd: boolean;
 }
 
 /** The part of the world that is in sight at the start. */
@@ -63,14 +66,40 @@ export function startScene({ action, held }: Pick<MouseExercise, 'action' | 'hel
   };
 }
 
-export function meaningOf(held: readonly string[]): Meaning {
+export function meaningOf(held: readonly string[], computer: Computer): Meaning {
   const has = (...codes: string[]) => codes.some((code) => held.includes(code));
   return {
     pans: has('Space'),
     copies: has('AltLeft', 'AltRight'),
     isShift: has('ShiftLeft', 'ShiftRight'),
-    isCtrl: has('ControlLeft', 'ControlRight'),
+    isCtrlOrCmd:
+      computer === 'mac' ? has('MetaLeft', 'MetaRight') : has('ControlLeft', 'ControlRight'),
   };
+}
+
+/** What the keys that are down do now, for the line under the canvas. */
+export function heldWords(
+  { pans, copies, isShift, isCtrlOrCmd }: Meaning,
+  computer: Computer,
+): string {
+  const alt = keyName('LALT', computer);
+  if (pans) {
+    return 'Space is down: a drag moves the view.';
+  }
+  if (copies && isShift) {
+    return `${alt} and Shift are down: a drag leaves a copy, in a straight line.`;
+  }
+  if (copies) {
+    return `${alt} is down: a drag leaves a copy.`;
+  }
+  if (isShift) {
+    return 'Shift is down: a click adds, a drag stays straight.';
+  }
+  if (isCtrlOrCmd) {
+    const name = keyName(computer === 'mac' ? 'LGUI' : 'LCTRL', computer);
+    return `${name} is down: a click reaches inside, the wheel zooms.`;
+  }
+  return 'No key is down: a click selects, a drag moves.';
 }
 
 export function click(scene: Scene, target: Target | null, meaning: Meaning): Outcome {
@@ -80,7 +109,7 @@ export function click(scene: Scene, target: Target | null, meaning: Meaning): Ou
   if (!target) {
     return { scene, notice: 'Nothing is there. Click a shape.' };
   }
-  if (meaning.isCtrl) {
+  if (meaning.isCtrlOrCmd) {
     return target.part
       ? { scene: { ...scene, selected: [target.part] }, notice: null }
       : { scene, notice: 'Nothing is inside that. Click the button or the picture in the card.' };
@@ -125,10 +154,10 @@ export function drag(scene: Scene, target: Target | null, by: Point, meaning: Me
   };
 }
 
-/** With Ctrl it zooms and keeps what is under the pointer there; without, it scrolls. */
-export function wheel(scene: Scene, at: Point, deltaY: number, { isCtrl }: Meaning): Scene {
+/** With Ctrl, or Cmd on a Mac, it zooms and keeps what is under the pointer there; without, it scrolls. */
+export function wheel(scene: Scene, at: Point, deltaY: number, { isCtrlOrCmd }: Meaning): Scene {
   const { view } = scene;
-  if (!isCtrl) {
+  if (!isCtrlOrCmd) {
     return { ...scene, view: { ...view, y: view.y - Math.sign(deltaY) * SCROLL_STEP } };
   }
   const wanted = deltaY < 0 ? view.zoom * ZOOM_STEP : view.zoom / ZOOM_STEP;

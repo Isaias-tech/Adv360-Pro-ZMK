@@ -115,6 +115,8 @@ export function chordsForCharacter(keyboard: Keyboard, character: string, layout
       }
       case 'ctrl-alt':
         return { held: ['RCTRL', 'LALT'], key };
+      case 'option':
+        return { held: ['LALT'], key };
     }
   });
 }

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { findLesson, lessonStatus } from './course.ts';
 import { LessonScreen } from './LessonScreen.tsx';
 import { LessonsScreen } from './LessonsScreen.tsx';
+import { ComputerContext, useComputerChoice } from './useComputer.ts';
 import { useFullScreen } from './useFullScreen.ts';
 import { useProgress } from './useProgress.ts';
 
@@ -26,14 +27,19 @@ function useLessonId(): string | null {
 }
 
 export function App() {
-  const lesson = findLesson(useLessonId());
+  const computerChoice = useComputerChoice();
+  const lesson = findLesson(useLessonId(), computerChoice.computer);
   const progress = useProgress();
   const fullScreen = useFullScreen();
 
-  if (lesson && lessonStatus(lesson, progress.progress) !== 'locked') {
-    return (
-      <LessonScreen key={lesson.id} lesson={lesson} progress={progress} fullScreen={fullScreen} />
-    );
-  }
-  return <LessonsScreen progress={progress} fullScreen={fullScreen} lockedLesson={lesson ?? null} />;
+  const isOpen = lesson && lessonStatus(lesson, progress.progress) !== 'locked';
+  return (
+    <ComputerContext value={computerChoice}>
+      {isOpen ? (
+        <LessonScreen key={lesson.id} lesson={lesson} progress={progress} fullScreen={fullScreen} />
+      ) : (
+        <LessonsScreen progress={progress} fullScreen={fullScreen} lockedLesson={lesson ?? null} />
+      )}
+    </ComputerContext>
+  );
 }

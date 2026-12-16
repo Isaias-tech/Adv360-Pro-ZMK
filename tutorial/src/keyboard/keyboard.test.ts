@@ -110,13 +110,14 @@ describe('actionName', () => {
     [{ kind: 'other', raw: '&macro_ver' }, 'Version'],
     [{ kind: 'other', raw: '&something NEW' }, '&something NEW'],
   ] as const)('%j is named "%s"', (action, label) => {
-    expect(actionName(action, keyboard.layers)).toBe(label);
+    expect(actionName(action, keyboard.layers, 'windows')).toBe(label);
   });
 });
 
 describe('keyFace', () => {
   function face(name: KeyName, layer = 0, layout: Layout = 'us') {
-    const { label, shiftedLabel } = keyFace(keyboard, findKeys(keyboard, name, 0)[0]!, layer, layout);
+    const [key] = findKeys(keyboard, name, 0);
+    const { label, shiftedLabel } = keyFace(keyboard, key!, layer, 'windows', layout);
     return [label, shiftedLabel];
   }
 
@@ -125,6 +126,12 @@ describe('keyFace', () => {
     expect(face('A')).toEqual(['A', null]);
     expect(face('PG_UP')).toEqual(['PgUp', null]);
     expect(face('SPACE')).toEqual(['Space', null]);
+  });
+
+  test('shows the name of the key on the computer', () => {
+    const [win] = findKeys(keyboard, 'LGUI', 0);
+    expect(keyFace(keyboard, win!, 0, 'windows').label).toBe('Win');
+    expect(keyFace(keyboard, win!, 0, 'mac').label).toBe('Cmd');
   });
 
   test('shows the layer asked for', () => {
@@ -140,7 +147,7 @@ describe('keyFace', () => {
 
   test('marks the bootloader, Bluetooth and Studio keys, and no other', () => {
     const marked = keyboard.keys
-      .map((key) => keyFace(keyboard, key, 3))
+      .map((key) => keyFace(keyboard, key, 3, 'windows'))
       .filter((each) => each.neverPress)
       .map((each) => each.label);
     expect(marked).toEqual([

@@ -1,11 +1,12 @@
 import { useCallback, useMemo, useState } from 'react';
+import { lessonVersions } from '../lessons/index.ts';
 import type { Lesson } from '../lessons/types.ts';
 import { passExercise } from '../practice/index.ts';
 import { createProgressStore } from '../progress/progress.ts';
 import type { PassedBy, Progress, ProgressStorage } from '../progress/progress.ts';
 
 /** Reading `window.localStorage` throws when site data is blocked: ask for it at each use. */
-const browserStorage: ProgressStorage = {
+export const browserStorage: ProgressStorage = {
   getItem: (key) => window.localStorage.getItem(key),
   setItem: (key, value) => window.localStorage.setItem(key, value),
   removeItem: (key) => window.localStorage.removeItem(key),
@@ -45,7 +46,7 @@ export function useProgress(): ProgressControl {
     dismissUnreadable: () => setUnreadableKey(null),
     canSave,
     pass: (lesson, exerciseId, passedBy) =>
-      save(passExercise(progress, lesson, exerciseId, passedBy)),
+      save(passExercise(progress, lessonVersions(lesson.id), exerciseId, passedBy)),
     open: (exerciseId) => save({ ...progress, lastExercise: exerciseId }),
   };
 }

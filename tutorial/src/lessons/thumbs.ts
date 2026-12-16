@@ -1,11 +1,16 @@
+import { forComputer } from '../computer/computer.ts';
+import type { Computer } from '../computer/computer.ts';
 import { keys } from './steps.ts';
+import { withHelp } from './text-help.ts';
 import type { Lesson } from './types.ts';
+import { words } from './words.ts';
 
-export const thumbs: Lesson = {
+export const thumbs = (computer: Computer): Lesson => ({
   id: 'thumbs',
   track: 'main',
   title: 'Thumbs',
   needs: 'columns',
+  finishedApart: computer === 'mac',
   outcome: 'Your thumbs now do work that your little fingers used to do.',
   parts: [
     {
@@ -140,6 +145,12 @@ export const thumbs: Lesson = {
           { key: 'PG_DN' },
           '.',
         ],
+        ...forComputer(computer, {
+          windows: [],
+          mac: [
+            words`On a Mac, ${'HOME'} and ${'END'} scroll to the start and the end of the whole text, and the cursor stays where it was. For the start and the end of a line, hold ${'LGUI'} with your right thumb and press ${'LEFT'} or ${'RIGHT'}, in the lowest row of your left hand.`,
+          ],
+        }),
       ],
       statements: [
         { key: 'LALT', hand: 'left', finger: 'thumb', place: 'small column, top' },
@@ -155,7 +166,10 @@ export const thumbs: Lesson = {
         {
           id: 'home-end',
           kind: 'keys',
-          ask: 'Start of line, end of line',
+          ask: forComputer(computer, {
+            windows: 'Start of line, end of line',
+            mac: 'Start of the text, end of the text',
+          }),
           steps: keys('HOME', 'END', 'HOME', 'END'),
         },
         {
@@ -164,14 +178,20 @@ export const thumbs: Lesson = {
           ask: 'One page up, one page down',
           steps: keys('PG_UP', 'PG_DN', 'PG_UP', 'PG_DN'),
         },
-        {
-          id: 'line-ends',
-          kind: 'text',
-          ask: 'Comment the line, then close it',
-          start: 'const total = 10',
-          expected: '// const total = 10;',
-          hint: 'Home, then two slashes and a space. End, then the semicolon.',
-        },
+        withHelp(
+          computer,
+          {
+            id: 'line-ends',
+            kind: 'text',
+            ask: 'Comment the line, then close it',
+            start: 'const total = 10',
+            expected: '// const total = 10;',
+          },
+          {
+            windows: { hint: 'Home, then two slashes and a space. End, then the semicolon.' },
+            mac: { hint: 'Cmd+Left, then two slashes and a space. Cmd+Right, then the semicolon.' },
+          },
+        ),
         {
           id: 'thumbs-memory',
           kind: 'keys',
@@ -188,4 +208,4 @@ export const thumbs: Lesson = {
       ],
     },
   ],
-};
+});

@@ -3,6 +3,8 @@ import type { KeyboardEvent, RefObject } from 'react';
 import { keyForCode, matchesLayout, matchingKeys } from '../../keyboard/index.ts';
 import type { Chord, KeyName, Layout } from '../../keyboard/index.ts';
 import type { PracticeInput, PracticeState } from '../../practice/index.ts';
+import { useComputer } from '../useComputer.ts';
+import { releaseIsPress } from '../useHeldKeys.ts';
 import { chordLabels } from '../words.ts';
 import styles from './KeysPractice.module.css';
 
@@ -26,6 +28,7 @@ interface StepProps {
 }
 
 function Step({ chord, isDone, isCurrent, heldKeys }: StepProps) {
+  const { computer } = useComputer();
   const isHeld = (index: number) => {
     const modifier = chord.held?.[index];
     return modifier !== undefined && matchingKeys(modifier).some((key) => heldKeys.includes(key));
@@ -36,7 +39,7 @@ function Step({ chord, isDone, isCurrent, heldKeys }: StepProps) {
       data-done={isDone || undefined}
       data-current={isCurrent || undefined}
     >
-      {chordLabels(chord).map((label, index) => (
+      {chordLabels(chord, computer).map((label, index) => (
         <kbd key={label} data-held={(isCurrent && isHeld(index)) || undefined}>
           {label}
         </kbd>
@@ -53,6 +56,7 @@ function Step({ chord, isDone, isCurrent, heldKeys }: StepProps) {
 /** The row of keys to press. While it has the focus, every key belongs to the exercise. */
 export function KeysPractice(props: Props) {
   const { steps, layout, state, onInput, onWrongLayout, held, heldRef } = props;
+  const { computer } = useComputer();
 
   // Both Shifts leave the exercise, so one that is not asked for is judged only when let go alone.
   const waitingShift = useRef<string | null>(null);
@@ -81,7 +85,7 @@ export function KeysPractice(props: Props) {
   const onKeyUp = (event: KeyboardEvent) => {
     // Releasing Alt would otherwise open Chrome's menu.
     event.preventDefault();
-    if (event.code === waitingShift.current) {
+    if (event.code === waitingShift.current || releaseIsPress(event.code, computer)) {
       waitingShift.current = null;
       onInput({ type: 'press', code: event.code, held: heldRef.current });
     }

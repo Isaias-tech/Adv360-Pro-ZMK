@@ -1,12 +1,23 @@
+import type { Computer } from '../../computer/computer.ts';
+
 /**
  * The tasks in the installed Vim work in a folder of their own below `/tmp`, and start Vim with
  * the settings below. So they neither read nor change the owner's files and Vim configuration.
  */
 const PRACTICE_ROOT = '/tmp/vim-course';
 
-export const pasteAdvice =
-  'To paste there, click with the right mouse button, and choose Paste if a menu opens: this keyboard has ' +
-  'no Insert key.';
+export const pasteAdvice: Record<Computer, string> = {
+  windows:
+    'To paste there, click with the right mouse button, and choose Paste if a menu opens: this keyboard has ' +
+    'no Insert key.',
+  mac: 'To paste there, press Cmd+V, and then Enter.',
+};
+
+/** The settings that the system's own Vim reads before those of the owner. */
+export const SYSTEM_VIMRC: Record<Computer, string> = {
+  windows: '/etc/vimrc',
+  mac: '/usr/share/vim/vimrc',
+};
 
 /** `-u` names the only configuration file to read, and `-i NONE` leaves no history behind. */
 const VIM = 'vim -u course.vimrc -i NONE';

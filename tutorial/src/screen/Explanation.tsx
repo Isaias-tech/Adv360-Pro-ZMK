@@ -2,17 +2,20 @@ import { keyName } from '../keyboard/index.ts';
 import type { Exercise, Inline, Lesson } from '../lessons/types.ts';
 import { findLesson, lessonHref } from './course.ts';
 import styles from './Explanation.module.css';
+import { useComputer } from './useComputer.ts';
 
 function InlineText({ part }: { part: Inline }) {
+  const { computer } = useComputer();
   if (typeof part === 'string') {
     return part;
   }
-  return 'key' in part ? <kbd>{keyName(part.key)}</kbd> : <code>{part.code}</code>;
+  return 'key' in part ? <kbd>{keyName(part.key, computer)}</kbd> : <code>{part.code}</code>;
 }
 
 /** Vim: the keys of the chapter, and the chapters it builds on. */
 function ChapterKeys({ lesson }: { lesson: Lesson }) {
-  const chapters = (lesson.usesChapters ?? []).flatMap((id) => findLesson(id) ?? []);
+  const { computer } = useComputer();
+  const chapters = (lesson.usesChapters ?? []).flatMap((id) => findLesson(id, computer) ?? []);
   return (
     <>
       {lesson.keyTable && (

@@ -31,6 +31,20 @@ describe('progress store', () => {
     expect(createProgressStore(storage).load()).toEqual({ status: 'ok', progress: some });
   });
 
+  test('loads a record saved before there was a choice of computer', () => {
+    const stored =
+      '{"version":1,"passedExercises":{"find-win":"self","ctrl-right":"page"},' +
+      '"finishedLessons":["columns","thumbs"],"lastExercise":"ctrl-left"}';
+    expect(createProgressStore(memoryStorage({ [PROGRESS_KEY]: stored })).load()).toEqual({
+      status: 'ok',
+      progress: {
+        passedExercises: { 'find-win': 'self', 'ctrl-right': 'page' },
+        finishedLessons: ['columns', 'thumbs'],
+        lastExercise: 'ctrl-left',
+      },
+    });
+  });
+
   test('adds to what another tab saved', () => {
     const storage = memoryStorage();
     createProgressStore(storage).save({

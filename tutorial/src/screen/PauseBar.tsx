@@ -1,16 +1,25 @@
 import { useEffect, useRef } from 'react';
+import { SYSTEM_NAMES } from '../computer/computer.ts';
+import type { Computer } from '../computer/computer.ts';
 import { FullScreenButton } from './FullScreenButton.tsx';
 import styles from './PauseBar.module.css';
+import { useComputer } from './useComputer.ts';
 import type { FullScreen } from './useFullScreen.ts';
 
 export type PauseReason = 'left' | 'window' | 'lost-full-screen';
 
-const PAUSE_WORDS: Record<PauseReason, string> = {
-  left: 'Paused',
-  window: 'Paused: you left the window.',
-  'lost-full-screen':
-    'Paused: you left full screen, so Chrome and Windows take some shortcuts again.',
-};
+function pauseWords(reason: PauseReason, computer: Computer): string {
+  switch (reason) {
+    case 'left':
+      return 'Paused';
+    case 'window':
+      return 'Paused: you left the window.';
+    case 'lost-full-screen': {
+      const system = SYSTEM_NAMES[computer];
+      return `Paused: you left full screen, so Chrome and ${system} take some shortcuts again.`;
+    }
+  }
+}
 
 interface Props {
   reason: PauseReason;
@@ -29,6 +38,8 @@ function isFocusFree(): boolean {
 
 /** The way out of an exercise: here Tab, Enter and Esc do what they always do. */
 export function PauseBar({ reason, onContinue, onStartAgain, onCount, fullScreen }: Props) {
+  const { computer } = useComputer();
+  const words = pauseWords(reason, computer);
   const continueRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
@@ -41,14 +52,14 @@ export function PauseBar({ reason, onContinue, onStartAgain, onCount, fullScreen
     <div
       className={styles.bar}
       role="group"
-      aria-label={PAUSE_WORDS[reason]}
+      aria-label={words}
       onKeyDown={(event) => {
         if (event.key === 'Escape') {
           onContinue();
         }
       }}
     >
-      <p className={styles.reason}>{PAUSE_WORDS[reason]}</p>
+      <p className={styles.reason}>{words}</p>
       <button ref={continueRef} type="button" className="button" data-first-focus="" onClick={onContinue}>
         Continue
       </button>

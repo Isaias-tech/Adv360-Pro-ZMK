@@ -1,10 +1,13 @@
 import { expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { KEYS } from '../src/keyboard/keys.ts';
-import { lessons } from '../src/lessons/index.ts';
+import { lessonsFor } from '../src/lessons/index.ts';
 import { lessonExercises } from '../src/lessons/types.ts';
 import type { Exercise, Lesson } from '../src/lessons/types.ts';
 import type { Chord, Modifier } from '../src/keyboard/chord.ts';
+
+/** The page tests run as Windows on every computer: see `playwright.config.ts`. */
+const lessons = lessonsFor('windows');
 
 export const PROGRESS_KEY = 'advantage-360-tutorial';
 

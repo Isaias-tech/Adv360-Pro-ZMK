@@ -1,20 +1,24 @@
 import { KEY_NAMES, isKeyName, keyForCode } from './keys.ts';
 import type { KeyName } from './keys.ts';
 
-/** The Windows layouts the lessons use: US, and Spanish (Latin America). */
-export type Layout = 'us' | 'es';
+/**
+ * The layouts the lessons use: US, which is the same on both computers for what the lessons type, and
+ * Spanish (Latin America), which has some signs on other keys in macOS.
+ */
+export type Layout = 'us' | 'es' | 'es-mac';
 
 /**
- * What a key types: plain, with Shift, with Ctrl+Alt. An accent that waits for the next letter is
- * written as its combining character.
+ * What a key types: plain, with Shift, with the third level: Ctrl+Alt, or Option on a Mac. An accent
+ * that waits for the next letter is written as its combining character.
  */
-type KeyCharacters = readonly [plain: string, shifted: string, ctrlAlt?: string];
+type KeyCharacters = readonly [plain: string, shifted: string, third?: string];
 type LayoutTable = Partial<Record<KeyName, KeyCharacters>>;
 
 const GRAVE_ACCENT = '̀';
 const ACUTE_ACCENT = '́';
 const CIRCUMFLEX = '̂';
 const DIAERESIS = '̈';
+const TILDE = '̃';
 
 /** The sign alone, typed as the accent and then Space. */
 const ACCENT_OF_SIGN: Record<string, string> = {
@@ -35,6 +39,32 @@ const SAME_IN_BOTH: LayoutTable = {
   SPACE: [' ', ' '],
   ENTER: ['\n', '\n'],
   TAB: ['\t', '\t'],
+};
+
+const SPANISH: LayoutTable = {
+  ...SAME_IN_BOTH,
+  Q: ['q', 'Q', '@'],
+  GRAVE: ['|', '°', '¬'],
+  N1: ['1', '!'],
+  N2: ['2', '"'],
+  N3: ['3', '#'],
+  N4: ['4', '$'],
+  N5: ['5', '%'],
+  N6: ['6', '&'],
+  N7: ['7', '/'],
+  N8: ['8', '('],
+  N9: ['9', ')'],
+  N0: ['0', '='],
+  MINUS: ["'", '?', '\\'],
+  EQUAL: ['¿', '¡'],
+  LBKT: [ACUTE_ACCENT, DIAERESIS],
+  RBKT: ['+', '*', '~'],
+  BSLH: ['}', ']', GRAVE_ACCENT],
+  SEMI: ['ñ', 'Ñ'],
+  SQT: ['{', '[', CIRCUMFLEX],
+  COMMA: [',', ';'],
+  DOT: ['.', ':'],
+  FSLH: ['-', '_'],
 };
 
 const TABLES: Record<Layout, LayoutTable> = {
@@ -62,30 +92,14 @@ const TABLES: Record<Layout, LayoutTable> = {
     DOT: ['.', '>'],
     FSLH: ['/', '?'],
   },
-  es: {
-    ...SAME_IN_BOTH,
-    Q: ['q', 'Q', '@'],
-    GRAVE: ['|', '°', '¬'],
-    N1: ['1', '!'],
-    N2: ['2', '"'],
-    N3: ['3', '#'],
-    N4: ['4', '$'],
-    N5: ['5', '%'],
-    N6: ['6', '&'],
-    N7: ['7', '/'],
-    N8: ['8', '('],
-    N9: ['9', ')'],
-    N0: ['0', '='],
-    MINUS: ["'", '?', '\\'],
-    EQUAL: ['¿', '¡'],
-    LBKT: [ACUTE_ACCENT, DIAERESIS],
-    RBKT: ['+', '*', '~'],
-    BSLH: ['}', ']', GRAVE_ACCENT],
-    SEMI: ['ñ', 'Ñ'],
-    SQT: ['{', '[', CIRCUMFLEX],
-    COMMA: [',', ';'],
-    DOT: ['.', ':'],
-    FSLH: ['-', '_'],
+  es: SPANISH,
+  // What UCKeyTranslate gives for the layout "Latin American" of macOS 26 and an ANSI keyboard. Plain
+  // and with Shift it is the table of Windows. Of its signs with Option, only those that some key of
+  // the Windows table has too are here.
+  'es-mac': {
+    ...SPANISH,
+    RBKT: ['+', '*', TILDE],
+    SEMI: ['ñ', 'Ñ', '~'],
   },
 };
 
@@ -111,7 +125,15 @@ export function signsOnKey(key: KeyName, layout: Layout): { label: string; shift
   return { label: printed(plain), shiftedLabel: printed(shifted) };
 }
 
-export type KeyLevel = 'plain' | 'shift' | 'ctrl-alt';
+export type KeyLevel = 'plain' | 'shift' | ThirdLevel;
+
+type ThirdLevel = 'ctrl-alt' | 'option';
+
+const THIRD_LEVELS: Record<Layout, ThirdLevel> = {
+  us: 'ctrl-alt',
+  es: 'ctrl-alt',
+  'es-mac': 'option',
+};
 
 export interface TypedKey {
   key: KeyName;
@@ -120,15 +142,15 @@ export interface TypedKey {
 
 function findCharacter(character: string, layout: Layout): TypedKey | null {
   for (const key of KEY_NAMES) {
-    const [plain, shifted, ctrlAlt] = TABLES[layout][key] ?? [];
+    const [plain, shifted, third] = TABLES[layout][key] ?? [];
     if (plain === character) {
       return { key, level: 'plain' };
     }
     if (shifted === character) {
       return { key, level: 'shift' };
     }
-    if (ctrlAlt === character) {
-      return { key, level: 'ctrl-alt' };
+    if (third === character) {
+      return { key, level: THIRD_LEVELS[layout] };
     }
   }
   return null;
@@ -156,7 +178,7 @@ export interface Keystroke {
   shift: boolean;
 }
 
-/** False when the character is not what this layout types with the key: Windows uses another one. */
+/** False when the character is not what this layout types with the key: the computer uses another one. */
 export function matchesLayout({ code, character, shift }: Keystroke, layout: Layout): boolean {
   const key = keyForCode(code);
   const characters = key && TABLES[layout][key];

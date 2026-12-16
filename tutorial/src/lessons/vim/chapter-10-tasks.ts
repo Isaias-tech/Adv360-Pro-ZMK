@@ -1,8 +1,9 @@
+import type { Computer } from '../../computer/computer.ts';
 import type { Lesson } from '../types.ts';
 import { pasteAdvice, practiceFolder, startVim } from './practice-folder.ts';
 import { lines, paragraph } from './text.ts';
 
-export const vimTasks: Lesson = {
+export const vimTasks = (computer: Computer): Lesson => ({
   id: 'vim-tasks',
   track: 'vim',
   title: 'Vim 10: Real programming tasks',
@@ -321,7 +322,7 @@ export const vimTasks: Lesson = {
           ask: 'Rename a function in the whole project, and make the check pass',
           place: 'Vim in Git Bash',
           steps: [
-            { text: `Paste this in Git Bash. ${pasteAdvice}` },
+            { text: `Paste this in Git Bash. ${pasteAdvice[computer]}` },
             {
               command: practiceFolder('project', {
                 'src/order.mjs': [
@@ -379,4 +380,4 @@ export const vimTasks: Lesson = {
       ],
     },
   ],
-};
+});

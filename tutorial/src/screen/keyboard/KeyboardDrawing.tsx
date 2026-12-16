@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { BASE_LAYER, findKeys, keyFace, keyForCode, keyboard } from '../../keyboard/index.ts';
 import type { ChordCue, KeyData, KeyFace, Layout } from '../../keyboard/index.ts';
+import { useComputer } from '../useComputer.ts';
 import { Hands } from './Hands.tsx';
 import type { FingerUse } from './Hands.tsx';
 import styles from './KeyboardDrawing.module.css';
@@ -84,6 +85,7 @@ export function KeyboardDrawing({
   mark = null,
   onLayerChange,
 }: Props) {
+  const { computer } = useComputer();
   const roles = new Map(
     (cue?.cues ?? []).flatMap(({ role, keys }) => keys.map((key) => [key.position, role] as const)),
   );
@@ -118,7 +120,7 @@ export function KeyboardDrawing({
         </svg>
         <div className={styles.keys} aria-hidden="true">
           {keyboard.keys.map((key) => {
-            const face = keyFace(keyboard, key, layer, layout);
+            const face = keyFace(keyboard, key, layer, computer, layout);
             const look = lookOf(key, face);
             const role = roles.get(key.position);
             const raw = face.action.kind === 'other' ? face.action.raw : '';

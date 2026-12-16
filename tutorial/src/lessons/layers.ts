@@ -1,3 +1,6 @@
+import { forComputer } from '../computer/computer.ts';
+import type { Computer } from '../computer/computer.ts';
+import { MAC_FUNCTION_KEYS } from './mac-sources.ts';
 import { keys } from './steps.ts';
 import type { Lesson } from './types.ts';
 import { words } from './words.ts';
@@ -5,7 +8,14 @@ import { words } from './words.ts';
 const CHROME_SHORTCUTS =
   'https://support.google.com/chrome/answer/157179?hl=en&co=GENIE.Platform%3DDesktop';
 
-export const layers: Lesson = {
+const FUNCTION_KEY_SOURCES: Record<Computer, string[]> = {
+  windows: [CHROME_SHORTCUTS],
+  mac: [MAC_FUNCTION_KEYS],
+};
+
+const TEXT_EDITOR: Record<Computer, string> = { windows: 'Notepad', mac: 'TextEdit' };
+
+export const layers = (computer: Computer): Lesson => ({
   id: 'layers',
   track: 'main',
   title: 'Layers: Fn, Keypad and Mod',
@@ -18,6 +28,12 @@ export const layers: Lesson = {
         words`A layer gives the same keys another meaning. The keyboard does that by itself: the page cannot see Fn, Kp or Mod, only the key they make.`,
         words`Fn is in both lower outer corners, under the little fingers. Hold it with the hand that does not press the key.`,
         words`The function keys are one place to the left of their numbers: F1 is on ${'EQUAL'}, F2 on ${'N1'}, and so on to F6 on ${'N5'}. On the right half, F7 is on ${'N6'} and F12 on ${'MINUS'}.`,
+        ...forComputer(computer, {
+          windows: [],
+          mac: [
+            words`This Fn is not the Fn of a Mac keyboard: it works only inside this keyboard. If F1 or F12 changes the brightness or the sound, open System Settings, Keyboard, Keyboard Shortcuts, Function Keys, and turn on "Use F1, F2, etc. keys as standard function keys".`,
+          ],
+        }),
       ],
       statements: [
         {
@@ -40,7 +56,7 @@ export const layers: Lesson = {
           ask: 'The first and the last: F1 and F12',
           steps: keys('F1', 'F12', 'F1', 'F12'),
           canBeTaken: true,
-          sources: [CHROME_SHORTCUTS],
+          sources: FUNCTION_KEY_SOURCES[computer],
         },
         {
           id: 'fn-left',
@@ -48,7 +64,7 @@ export const layers: Lesson = {
           ask: 'Left half: hold the right Fn',
           steps: keys('F1', 'F2', 'F3', 'F4', 'F6'),
           canBeTaken: true,
-          sources: [CHROME_SHORTCUTS],
+          sources: FUNCTION_KEY_SOURCES[computer],
         },
         {
           id: 'fn-right',
@@ -56,7 +72,7 @@ export const layers: Lesson = {
           ask: 'Right half: hold the left Fn',
           steps: keys('F7', 'F8', 'F9', 'F10', 'F12'),
           canBeTaken: true,
-          sources: [CHROME_SHORTCUTS],
+          sources: FUNCTION_KEY_SOURCES[computer],
         },
         {
           id: 'fn-memory',
@@ -65,7 +81,7 @@ export const layers: Lesson = {
           cue: 'from-memory',
           steps: keys('F2', 'F12', 'F8', 'F2', 'F9', 'F12'),
           canBeTaken: true,
-          sources: [CHROME_SHORTCUTS],
+          sources: FUNCTION_KEY_SOURCES[computer],
         },
       ],
     },
@@ -144,13 +160,18 @@ export const layers: Lesson = {
         {
           id: 'mod-version',
           kind: 'self-check',
-          ask: 'Do this in Notepad',
+          ask: `Do this in ${TEXT_EDITOR[computer]}`,
           note: 'Hold Mod with your right hand and press V once with your left.',
-          place: 'Notepad',
+          place: TEXT_EDITOR[computer],
           effect: 'type a version number and Enter',
           binding: '&macro_ver',
           steps: [
-            { text: 'Open Notepad and leave the cursor in its empty page.' },
+            {
+              text: forComputer(computer, {
+                windows: 'Open Notepad and leave the cursor in its empty page.',
+                mac: 'Open TextEdit, make a new document, and leave the cursor in its empty page.',
+              }),
+            },
             { text: 'Hold Mod, press V, let go of both.' },
             { text: 'A date and some letters appear: the version of the firmware.' },
           ],
@@ -158,4 +179,4 @@ export const layers: Lesson = {
       ],
     },
   ],
-};
+});

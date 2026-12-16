@@ -1,8 +1,10 @@
+import { SYSTEM_NAMES, forComputer } from '../../computer/computer.ts';
+import type { Computer } from '../../computer/computer.ts';
 import type { Lesson } from '../types.ts';
 import { pasteAdvice, practiceFolder, startVim } from './practice-folder.ts';
 import { lines, paragraph } from './text.ts';
 
-export const vimRegisters: Lesson = {
+export const vimRegisters = (computer: Computer): Lesson => ({
   id: 'vim-registers',
   track: 'vim',
   title: 'Vim 6: Registers, marks and macros',
@@ -13,7 +15,7 @@ export const vimRegisters: Lesson = {
     { keys: '"Ayy', meaning: 'a capital adds to register a' },
     { keys: '"0p', meaning: 'put the last yank, whatever you deleted since' },
     { keys: '"_dd', meaning: 'delete without keeping it' },
-    { keys: '"+y "+p', meaning: 'copy to and paste from the Windows clipboard' },
+    { keys: '"+y "+p', meaning: `copy to and paste from the ${SYSTEM_NAMES[computer]} clipboard` },
     { keys: '<C-r>a', meaning: 'while inserting: type what is in register a' },
     { keys: ':reg<CR>', meaning: 'show the registers' },
     { keys: 'ma', meaning: 'set mark a here' },
@@ -123,10 +125,11 @@ export const vimRegisters: Lesson = {
       ],
     },
     {
-      heading: 'The Windows clipboard',
+      heading: `The ${SYSTEM_NAMES[computer]} clipboard`,
       text: [
         paragraph(
-          'The register `+` is the Windows clipboard. `"+yy` copies a line for the browser, and `"+p` ' +
+          `The register \`+\` is the ${SYSTEM_NAMES[computer]} clipboard. ` +
+            '`"+yy` copies a line for the browser, and `"+p` ' +
             'pastes what you copied there. The other registers stay inside Vim, so what you copied ' +
             'elsewhere survives your deletes.',
         ),
@@ -143,15 +146,23 @@ export const vimRegisters: Lesson = {
           note: 'This replaces what is on your clipboard now.',
           place: 'Vim in Git Bash',
           steps: [
-            { text: `Paste this in Git Bash. ${pasteAdvice}` },
+            { text: `Paste this in Git Bash. ${pasteAdvice[computer]}` },
             {
               command: practiceFolder('clipboard', {
                 'links.txt': ['https://vimhelp.org/change.txt.html', 'https://vimhelp.org/motion.txt.html'],
               }),
             },
             { command: startVim('links.txt') },
-            { text: 'Press "+yy. Paste in another program, such as Notepad: the first line is there.' },
-            { text: 'Copy any text there with Ctrl+C. Back in Vim, press G and then "+p.' },
+            ...forComputer(computer, {
+              windows: [
+                { text: 'Press "+yy. Paste in another program, such as Notepad: the first line is there.' },
+                { text: 'Copy any text there with Ctrl+C. Back in Vim, press G and then "+p.' },
+              ],
+              mac: [
+                { text: 'Press "+yy. Paste in another program, such as TextEdit: the first line is there.' },
+                { text: 'Copy any text there. Back in Vim, press G and then "+p.' },
+              ],
+            }),
             { text: 'Type :reg and Enter. Vim lists every register with its text. Enter closes the list.' },
             { text: 'Leave with :q! and Enter.' },
           ],
@@ -380,4 +391,4 @@ export const vimRegisters: Lesson = {
       ],
     },
   ],
-};
+});

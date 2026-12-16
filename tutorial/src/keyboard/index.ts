@@ -11,7 +11,7 @@ export type { Finger, Hand } from './fingers.ts';
 export { BASE_LAYER, actionName, actionOnLayer, findKeys, keyFace } from './keyboard.ts';
 export type { KeyBox, KeyData, KeyFace, Keyboard } from './keyboard.ts';
 export type { Action, Layer } from './keymap.ts';
-export { isKeyName, keyForCode, keyInfo, keyName } from './keys.ts';
+export { isKeyName, keyForCode, keyInfo, keyLabel, keyName } from './keys.ts';
 export type { KeyInfo, KeyName } from './keys.ts';
 export { matchesLayout } from './layouts.ts';
 export type { Keystroke, Layout } from './layouts.ts';

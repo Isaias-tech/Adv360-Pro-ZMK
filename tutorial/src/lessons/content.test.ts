@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest';
+import { COMPUTERS } from '../computer/computer.ts';
 import {
   BASE_LAYER,
   chordsForCharacter,
@@ -15,16 +16,32 @@ import type { Chord, ChordCue, HeldKey, KeyName } from '../keyboard/index.ts';
 import { parseAction } from '../keyboard/keymap.ts';
 import { judge, startExercise } from '../practice/index.ts';
 import type { PracticeInput } from '../practice/index.ts';
-import { lessons } from './index.ts';
+import { lessonsFor } from './index.ts';
 import { lessonExercises } from './types.ts';
-import type { Exercise, Lesson, Statement } from './types.ts';
+import type { Exercise, Lesson, Statement, TextExercise } from './types.ts';
 
-/** These run over every lesson, so a new lesson needs no new test here. */
+/** These run over every lesson of both computers, so a new lesson needs no new test here. */
 
-const parts = lessons.flatMap((lesson) => lesson.parts);
-const exercises = lessons.flatMap(lessonExercises);
+const lessonRows = COMPUTERS.flatMap((computer) =>
+  lessonsFor(computer).map((lesson) => ({ computer, id: lesson.id, lesson })),
+);
+const partRows = lessonRows.flatMap(({ computer, lesson }) =>
+  lesson.parts.map((part) => ({ computer, heading: part.heading, part })),
+);
+const exerciseRows = lessonRows.flatMap(({ computer, lesson }) =>
+  lessonExercises(lesson).map((exercise) => ({ computer, id: exercise.id, exercise })),
+);
 
-function exerciseCount(lessonId: string): number {
+function exerciseIds(lessons: readonly Lesson[]): string[] {
+  return lessons.flatMap(lessonExercises).map(({ id }) => id);
+}
+
+function lessonPairs(): [windows: Lesson, mac: Lesson][] {
+  const macLessons = lessonsFor('mac');
+  return lessonsFor('windows').map((lesson, index) => [lesson, macLessons[index]!]);
+}
+
+function exerciseCount(lessons: readonly Lesson[], lessonId: string): number {
   const lesson = lessons.find(({ id }) => id === lessonId);
   if (!lesson) {
     throw new Error(`There is no lesson "${lessonId}".`);
@@ -123,14 +140,120 @@ function expectTrue(statement: Statement) {
   expect(findKeys(keyboard, key, BASE_LAYER), key).toEqual([expect.objectContaining(said)]);
 }
 
-test('lesson ids, and exercise ids over all lessons, are unique', () => {
-  const lessonIds = lessons.map(({ id }) => id);
-  const exerciseIds = exercises.map(({ id }) => id);
-  expect(lessonIds).toEqual([...new Set(lessonIds)]);
-  expect(exerciseIds).toEqual([...new Set(exerciseIds)]);
+/** The keys that type the text: the same sign can be on another key in the layout of the other computer. */
+function typedChords({ expected, layout = 'us' }: TextExercise): Chord[] {
+  return [...expected].flatMap((character) => chordsForCharacter(keyboard, character, layout));
+}
+
+/** What an exercise makes the hands do. The words around it are left out. */
+function keysAskedFor(exercise: Exercise): unknown {
+  switch (exercise.kind) {
+    case 'keys':
+      return exercise.steps;
+    case 'self-check':
+      return [exercise.chord, exercise.binding];
+    case 'mouse':
+      return [exercise.held, exercise.action];
+    case 'text':
+      return [exercise.start, exercise.expected, exercise.hint, exercise.solution, typedChords(exercise)];
+    case 'vim':
+      return [exercise.start, exercise.expected, exercise.solution];
+  }
+}
+
+test('both computers have the same lessons, in the same order', () => {
+  for (const [windows, mac] of lessonPairs()) {
+    expect([mac.id, mac.track, mac.needs]).toEqual([windows.id, windows.track, windows.needs]);
+  }
 });
 
-test('the first lesson needs nothing, and every other one a lesson before it', () => {
+test('an exercise with one id on both computers asks for the same keys, or it needs its own id', () => {
+  const onWindows = new Map(
+    lessonsFor('windows').flatMap(lessonExercises).map((exercise) => [exercise.id, exercise]),
+  );
+  for (const exercise of lessonsFor('mac').flatMap(lessonExercises)) {
+    const same = onWindows.get(exercise.id);
+    if (same) {
+      expect(keysAskedFor(exercise), exercise.id).toEqual(keysAskedFor(same));
+    }
+  }
+});
+
+test('a Mac version is finished apart exactly when its exercises are not the Windows ones', () => {
+  for (const [windows, mac] of lessonPairs()) {
+    const isSame = exerciseIds([mac]).join() === exerciseIds([windows]).join();
+    expect(mac.finishedApart ?? false, mac.id).toBe(!isSame);
+    expect(windows.finishedApart ?? false, windows.id).toBe(false);
+  }
+});
+
+/** Everything the owner reads in an exercise, without code, commands and the texts to type. */
+function wordsOfExercise(exercise: Exercise): string[] {
+  const { ask, note = '' } = exercise;
+  switch (exercise.kind) {
+    case 'text':
+      return [ask, note, exercise.hint ?? '', exercise.solution ?? ''];
+    case 'vim':
+      return [ask, note, exercise.hint];
+    case 'self-check': {
+      const steps = (exercise.steps ?? []).flatMap((step) => ('text' in step ? [step.text] : []));
+      return [ask, note, exercise.place, exercise.effect ?? '', ...steps];
+    }
+    case 'keys':
+    case 'mouse':
+      return [ask, note];
+  }
+}
+
+function wordsOfLesson(lesson: Lesson): string[] {
+  return [
+    lesson.title,
+    lesson.outcome,
+    ...(lesson.keyTable ?? []).map(({ meaning }) => meaning),
+    ...lesson.parts.flatMap(({ heading, text }) => [
+      heading,
+      ...text.flat().filter((inline) => typeof inline === 'string'),
+    ]),
+    ...lessonExercises(lesson).flatMap(wordsOfExercise),
+  ];
+}
+
+test.each(lessonsFor('mac').map((lesson) => [lesson.id, lesson] as const))(
+  'mac: %s names no key and no program of Windows',
+  (_, lesson) => {
+    // The one about the windows that Vim splits the screen into.
+    const words = wordsOfLesson(lesson).filter((each) => each !== 'Windows and tab pages');
+    const ofWindows =
+      /\b(Win|Windows|Ctrl|Alt|Git|Git Bash|Notepad|File Explorer|taskbar|Photoshop|Affinity|VS Code)\b/;
+    expect(words.filter((each) => ofWindows.test(each))).toEqual([]);
+  },
+);
+
+test.each(
+  lessonsFor('mac')
+    .flatMap(lessonExercises)
+    .filter(({ id }) => id.startsWith('mac-'))
+    .map((exercise) => [exercise.id, exercise] as const),
+)('mac: %s names the page of its shortcut, and can be counted when macOS may take it', (_, exercise) => {
+  const namesShortcut =
+    exercise.kind !== 'text' || /\b(Cmd|Option|Control)\b/.test(wordsOfExercise(exercise).slice(1).join(' '));
+  if (namesShortcut) {
+    expect(exercise.sources ?? []).not.toEqual([]);
+  }
+  if (exercise.kind === 'keys' && exercise.steps.some(({ held = [] }) => held.includes('LGUI'))) {
+    expect(exercise.canBeTaken).toBe(true);
+  }
+});
+
+test.each(COMPUTERS)('%s: lesson ids, and exercise ids over all lessons, are unique', (computer) => {
+  const lessons = lessonsFor(computer);
+  const lessonIds = lessons.map(({ id }) => id);
+  expect(lessonIds).toEqual([...new Set(lessonIds)]);
+  expect(exerciseIds(lessons)).toEqual([...new Set(exerciseIds(lessons))]);
+});
+
+test.each(COMPUTERS)('%s: the first lesson needs nothing, and every other one a lesson before it', (computer) => {
+  const lessons = lessonsFor(computer);
   lessons.forEach((lesson, index) => {
     const before = lessons.slice(0, index).map(({ id }) => id);
     if (index === 0) {
@@ -141,12 +264,13 @@ test('the first lesson needs nothing, and every other one a lesson before it', (
   });
 });
 
-test('the main lessons open one after the other, in the order of the list', () => {
-  const main = lessons.filter(({ track }) => track === 'main');
+test.each(COMPUTERS)('%s: the main lessons open one after the other, in the order of the list', (computer) => {
+  const main = lessonsFor(computer).filter(({ track }) => track === 'main');
   expect(main.map(({ needs }) => needs)).toEqual([null, ...main.slice(0, -1).map(({ id }) => id)]);
 });
 
-test('Vim and writing open side by side, after the last main lesson', () => {
+test.each(COMPUTERS)('%s: Vim and writing open side by side, after the last main lesson', (computer) => {
+  const lessons = lessonsFor(computer);
   const lastMain = lessons.filter(({ track }) => track === 'main').at(-1);
   for (const track of ['vim', 'writing']) {
     const [first] = lessons.filter((lesson) => lesson.track === track);
@@ -156,11 +280,12 @@ test('Vim and writing open side by side, after the last main lesson', () => {
   }
 });
 
-test('the home row lesson is shorter than the thumb lesson', () => {
-  expect(exerciseCount('columns')).toBeLessThan(exerciseCount('thumbs'));
+test.each(COMPUTERS)('%s: the home row lesson is shorter than the thumb lesson', (computer) => {
+  const lessons = lessonsFor(computer);
+  expect(exerciseCount(lessons, 'columns')).toBeLessThan(exerciseCount(lessons, 'thumbs'));
 });
 
-describe.each(lessons.map((lesson): [string, Lesson] => [lesson.id, lesson]))('lesson %s', (_, lesson) => {
+describe.each(lessonRows)('$computer: lesson $id', ({ lesson }) => {
   test('has an outcome, and text and exercises in every part', () => {
     expect(lesson.outcome).not.toBe('');
     for (const part of lesson.parts) {
@@ -170,7 +295,7 @@ describe.each(lessons.map((lesson): [string, Lesson] => [lesson.id, lesson]))('l
   });
 });
 
-describe.each(parts.map((part) => [part.heading, part] as const))('the text of "%s"', (_, part) => {
+describe.each(partRows)('$computer: the text of "$heading"', ({ part }) => {
   test('says what the keymap says', () => {
     for (const statement of part.statements ?? []) {
       expectTrue(statement);
@@ -187,7 +312,7 @@ describe.each(parts.map((part) => [part.heading, part] as const))('the text of "
   });
 });
 
-describe.each(exercises.map((exercise) => [exercise.id, exercise] as const))('exercise %s', (_, exercise) => {
+describe.each(exerciseRows)('$computer: exercise $id', ({ computer, exercise }) => {
   test('asks only for keys that the keymap has, each with a finger', () => {
     for (const chord of chordsOf(exercise)) {
       expectKeysExist(cueChord(keyboard, chord), chord.key);
@@ -234,12 +359,12 @@ describe.each(exercises.map((exercise) => [exercise.id, exercise] as const))('ex
   test('never asks for the bootloader, Bluetooth or Studio', () => {
     for (const chord of chordsOf(exercise)) {
       const { layer, cues } = cueChord(keyboard, chord);
-      const faces = cues.flatMap(({ keys }) => keys).map((key) => keyFace(keyboard, key, layer));
+      const faces = cues.flatMap(({ keys }) => keys).map((key) => keyFace(keyboard, key, layer, computer));
       expect(faces.some((face) => face.neverPress)).toBe(false);
     }
     if (exercise.kind === 'self-check' && exercise.binding) {
       const { layer, cues } = cueBinding(keyboard, exercise.binding);
-      const faces = cues.flatMap(({ keys }) => keys).map((key) => keyFace(keyboard, key, layer));
+      const faces = cues.flatMap(({ keys }) => keys).map((key) => keyFace(keyboard, key, layer, computer));
       expect(faces.some((face) => face.neverPress)).toBe(false);
     }
     const steps = exercise.kind === 'self-check' ? (exercise.steps ?? []) : [];

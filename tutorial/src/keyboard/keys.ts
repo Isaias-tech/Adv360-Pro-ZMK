@@ -1,3 +1,5 @@
+import type { Computer } from '../computer/computer.ts';
+
 export interface KeyInfo {
   /** The browser's `KeyboardEvent.code`. */
   code: string;
@@ -111,6 +113,14 @@ export const KEYS = {
 
 export type KeyName = keyof typeof KEYS;
 
+/** The keys that have another name on a Mac. `Control` is too long for the key itself. */
+const MAC_NAMES: Partial<Record<KeyName, Pick<KeyInfo, 'label' | 'name'>>> = {
+  LCTRL: { label: 'Ctrl', name: 'Control' },
+  RCTRL: { label: 'Ctrl', name: 'Control' },
+  LALT: { label: 'Option' },
+  LGUI: { label: 'Cmd' },
+};
+
 export const KEY_NAMES = Object.keys(KEYS) as KeyName[];
 
 const NAME_BY_CODE = new Map<string, KeyName>(KEY_NAMES.map((name) => [KEYS[name].code, name]));
@@ -119,9 +129,19 @@ export function isKeyName(name: string): name is KeyName {
   return Object.hasOwn(KEYS, name);
 }
 
+function namesOn(computer: Computer, key: KeyName): Pick<KeyInfo, 'label' | 'name'> {
+  return (computer === 'mac' ? MAC_NAMES[key] : undefined) ?? keyInfo(key);
+}
+
 /** How a sentence names a key, such as "Page Up". */
-export function keyName(key: KeyName): string {
-  return keyInfo(key).name ?? keyInfo(key).label;
+export function keyName(key: KeyName, computer: Computer): string {
+  const { name, label } = namesOn(computer, key);
+  return name ?? label;
+}
+
+/** What the drawing prints on a key, such as "PgUp". */
+export function keyLabel(key: KeyName, computer: Computer): string {
+  return namesOn(computer, key).label;
 }
 
 export function keyInfo(name: KeyName): KeyInfo {

@@ -1,8 +1,10 @@
+import { forComputer } from '../../computer/computer.ts';
+import type { Computer } from '../../computer/computer.ts';
 import type { Lesson } from '../types.ts';
 import { pasteAdvice, practiceFolder, startVim } from './practice-folder.ts';
 import { lines, paragraph } from './text.ts';
 
-export const vimStart: Lesson = {
+export const vimStart = (computer: Computer): Lesson => ({
   id: 'vim-start',
   track: 'vim',
   title: 'Vim 1: Modes, and getting out',
@@ -208,7 +210,11 @@ export const vimStart: Lesson = {
             'does no harm. Then press `u` to take back what went wrong, or `:q!` to leave.',
         ),
         paragraph(
-          'The editor in this page is close to Vim, but it is not Vim. The real one came with Git. ' +
+          'The editor in this page is close to Vim, but it is not Vim. ' +
+            forComputer(computer, {
+              windows: 'The real one came with Git. ',
+              mac: 'The real one comes with macOS. ',
+            }) +
             'Here and in some later chapters you try things there, in a temporary folder and with ' +
             'settings of their own, so none of your own files are touched.',
         ),
@@ -220,7 +226,7 @@ export const vimStart: Lesson = {
           ask: 'Write, save and leave in the real Vim',
           place: 'Vim in Git Bash',
           steps: [
-            { text: `Open Git Bash and paste this. ${pasteAdvice}` },
+            { text: `Open Git Bash and paste this. ${pasteAdvice[computer]}` },
             { command: practiceFolder('start', { 'notes.txt': ['My first file in Vim'] }) },
             { command: startVim('notes.txt') },
             { text: 'Press i, type a word, press Esc. Save with :w and Enter.' },
@@ -259,4 +265,4 @@ export const vimStart: Lesson = {
       ],
     },
   ],
-};
+});

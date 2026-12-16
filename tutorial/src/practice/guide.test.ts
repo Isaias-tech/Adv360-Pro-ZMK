@@ -11,7 +11,7 @@ const base = { id: 'test', ask: '' };
 function labels(exercise: Exercise, ...inputs: PracticeInput[]) {
   const state = inputs.reduce((now, input) => judge(exercise, now, input), startExercise(exercise));
   return expectedCue(keyboard, exercise, state)?.cues.map(
-    ({ role, keys }) => `${role} ${keys.map((key) => keyFace(keyboard, key, 0).label).join('/')}`,
+    ({ role, keys }) => `${role} ${keys.map((key) => keyFace(keyboard, key, 0, 'windows').label).join('/')}`,
   );
 }
 

@@ -1,5 +1,7 @@
-import type { Lesson } from '../types.ts';
-import { pasteAdvice, practiceFolder, startVim } from './practice-folder.ts';
+import { forComputer } from '../../computer/computer.ts';
+import type { Computer } from '../../computer/computer.ts';
+import type { Lesson, SelfCheckExercise } from '../types.ts';
+import { SYSTEM_VIMRC, pasteAdvice, practiceFolder, startVim } from './practice-folder.ts';
 import { lines, paragraph } from './text.ts';
 
 /** Says for each thing the owner's practice file should do whether it does. */
@@ -22,11 +24,44 @@ const CHECK_VIMRC = [
   'qall!',
 ];
 
-export const vimConfig: Lesson = {
+const SYSTEM_SETTINGS: Record<Computer, SelfCheckExercise> = {
+  windows: {
+    id: 'vim-git-settings',
+    kind: 'self-check',
+    ask: "See what Git's settings do",
+    note: 'You only look. Nothing is changed.',
+    place: 'Vim in Git Bash',
+    steps: [
+      { text: 'In the folder of the last task, start Vim with the file that Git installed:' },
+      { command: `vim -u ${SYSTEM_VIMRC.windows} -i NONE page.html` },
+      { text: 'Type :verbose set clipboard? mouse? and Enter.' },
+      { text: 'It says clipboard=unnamed and mouse=, and that both were last set from /etc/vimrc.' },
+      { text: 'Leave with :q and Enter.' },
+    ],
+  },
+  mac: {
+    id: 'mac-vim-system-settings',
+    kind: 'self-check',
+    ask: "See what the system's settings do",
+    note: 'You only look. Nothing is changed.',
+    place: 'Vim in Terminal',
+    steps: [
+      { text: 'In the folder of the last task, start Vim with the file that macOS installed:' },
+      { command: `vim -u ${SYSTEM_VIMRC.mac} -i NONE page.html` },
+      { text: 'Type :verbose set backspace? modelines? and Enter.' },
+      { text: `It says backspace=2 and modelines=0, and that both were last set from ${SYSTEM_VIMRC.mac}.` },
+      { text: 'Leave with :q and Enter.' },
+    ],
+    sources: ['https://vimhelp.org/starting.txt.html'],
+  },
+};
+
+export const vimConfig = (computer: Computer): Lesson => ({
   id: 'vim-config',
   track: 'vim',
   title: 'Vim 9: Help and your own settings',
   needs: 'vim-programming',
+  finishedApart: computer === 'mac',
   outcome: 'You can look anything up in Vim itself, and make it work your way.',
   keyTable: [
     { keys: ':help dw', meaning: 'help for a command' },
@@ -64,7 +99,7 @@ export const vimConfig: Lesson = {
           ask: 'Find three answers in the help',
           place: 'Vim in Git Bash',
           steps: [
-            { text: `Paste this in Git Bash. ${pasteAdvice}` },
+            { text: `Paste this in Git Bash. ${pasteAdvice[computer]}` },
             { command: practiceFolder('help', { 'answers.txt': ['Answers:'] }) },
             { command: startVim('answers.txt') },
             { text: 'Type :help gU and Enter. Read what gUU does. Close the help with :q.' },
@@ -247,23 +282,41 @@ export const vimConfig: Lesson = {
       ],
     },
     {
-      heading: 'What comes along, and what Git changed',
+      heading: forComputer(computer, {
+        windows: 'What comes along, and what Git changed',
+        mac: 'What comes along, and what macOS changed',
+      }),
       text: [
         paragraph(
           'Some packages come with Vim and wait to be switched on. `packadd! matchit` in a settings file ' +
             'teaches `%` to jump between HTML tags. `packadd! cfilter` adds `:Cfilter /word/`, which ' +
             'keeps only the matching lines of the quickfix list.',
         ),
-        paragraph(
-          'The Vim that Git installed reads `/etc/vimrc` first. It sends every yank and every delete to ' +
-            'the Windows clipboard, switches the mouse off, keeps the indent on a new line, and opens a file ' +
-            'where you left it. That is why Vim outside this course feels different, above all `p`.',
-        ),
-        paragraph(
-          'Your own file is `.vimrc` in your home folder, and it is read after that one. You have none ' +
-            'yet. When you want one, the file you just wrote is a good start. `set clipboard=` in it keeps your ' +
-            'registers and the clipboard apart.',
-        ),
+        ...forComputer(computer, {
+          windows: [
+            paragraph(
+              'The Vim that Git installed reads `/etc/vimrc` first. It sends every yank and every delete to ' +
+                'the Windows clipboard, switches the mouse off, keeps the indent on a new line, and opens a file ' +
+                'where you left it. That is why Vim outside this course feels different, above all `p`.',
+            ),
+            paragraph(
+              'Your own file is `.vimrc` in your home folder, and it is read after that one. You have none ' +
+                'yet. When you want one, the file you just wrote is a good start. `set clipboard=` in it keeps your ' +
+                'registers and the clipboard apart.',
+            ),
+          ],
+          mac: [
+            paragraph(
+              'The Vim of macOS reads `/usr/share/vim/vimrc` first. It is short: it lets Backspace delete ' +
+                'everything, and it switches off the settings that Vim would use for someone without a file of ' +
+                'their own. That is why Vim outside this course shows no colours.',
+            ),
+            paragraph(
+              'Your own file is `.vimrc` in your home folder, and it is read after that one. If you have none ' +
+                'yet, the file you just wrote is a good start.',
+            ),
+          ],
+        }),
       ],
       exercises: [
         {
@@ -292,21 +345,8 @@ export const vimConfig: Lesson = {
             { text: 'Try it on section. Then leave with :q and Enter.' },
           ],
         },
-        {
-          id: 'vim-git-settings',
-          kind: 'self-check',
-          ask: "See what Git's settings do",
-          note: 'You only look. Nothing is changed.',
-          place: 'Vim in Git Bash',
-          steps: [
-            { text: 'In the folder of the last task, start Vim with the file that Git installed:' },
-            { command: 'vim -u /etc/vimrc -i NONE page.html' },
-            { text: 'Type :verbose set clipboard? mouse? and Enter.' },
-            { text: 'It says clipboard=unnamed and mouse=, and that both were last set from /etc/vimrc.' },
-            { text: 'Leave with :q and Enter.' },
-          ],
-        },
+        SYSTEM_SETTINGS[computer],
       ],
     },
   ],
-};
+});

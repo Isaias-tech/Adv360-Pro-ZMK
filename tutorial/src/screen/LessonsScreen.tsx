@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { lessons } from '../lessons/index.ts';
+import type { Computer } from '../computer/computer.ts';
+import { lessonsFor } from '../lessons/index.ts';
 import { lessonExercises } from '../lessons/types.ts';
 import type { Lesson, Track } from '../lessons/types.ts';
 import type { Progress } from '../progress/progress.ts';
@@ -12,10 +13,12 @@ import {
   passedCount,
   resumeIndex,
 } from './course.ts';
+import { ComputerSwitch } from './ComputerSwitch.tsx';
 import { FullScreenButton } from './FullScreenButton.tsx';
 import { LessonKeys } from './LessonKeys.tsx';
 import styles from './LessonsScreen.module.css';
 import { CannotSaveNotice, Notice } from './Notice.tsx';
+import { useComputer } from './useComputer.ts';
 import type { FullScreen } from './useFullScreen.ts';
 import type { ProgressControl } from './useProgress.ts';
 
@@ -32,11 +35,11 @@ const TRACK_TITLES: Record<Track, string> = {
   writing: 'Writing',
 };
 
-function continueWords(lesson: Lesson, progress: Progress): string {
+function continueWords(lesson: Lesson, progress: Progress, computer: Computer): string {
   const index = resumeIndex(lesson, progress);
   const isNew = passedCount(lesson, progress) === 0;
   return isNew
-    ? `Start lesson ${lessonNumber(lesson)}: ${lesson.title}`
+    ? `Start lesson ${lessonNumber(lesson, computer)}: ${lesson.title}`
     : `Continue: ${lesson.title}, exercise ${index + 1} of ${lessonExercises(lesson).length}`;
 }
 
@@ -47,9 +50,10 @@ interface RowProps {
 }
 
 function LessonRow({ lesson, progress, onLookAt }: RowProps) {
+  const { computer } = useComputer();
   const status = lessonStatus(lesson, progress);
   const total = lessonExercises(lesson).length;
-  const needed = findLesson(lesson.needs);
+  const needed = findLesson(lesson.needs, computer);
   const details = {
     done: 'Done',
     open: `${passedCount(lesson, progress)} of ${total}`,
@@ -64,7 +68,7 @@ function LessonRow({ lesson, progress, onLookAt }: RowProps) {
             <path d="M1.5 5.5 L4 8 L8.5 2" />
           </svg>
         ) : (
-          lessonNumber(lesson)
+          lessonNumber(lesson, computer)
         )}
       </span>
       <span className={styles.name}>{lesson.title}</span>
@@ -88,11 +92,15 @@ function LessonRow({ lesson, progress, onLookAt }: RowProps) {
 }
 
 export function LessonsScreen({ progress, fullScreen, lockedLesson }: Props) {
-  const next = nextLesson(progress.progress);
+  const { computer } = useComputer();
+  const lessons = lessonsFor(computer);
+  const next = nextLesson(progress.progress, computer);
   const isFirstVisit = Object.keys(progress.progress.passedExercises).length === 0;
-  const [lookedAt, setLookedAt] = useState(next ?? lessons[0]!);
+  // The id and not the lesson, so that the drawing follows a change of computer.
+  const [lookedAtId, setLookedAtId] = useState((next ?? lessons[0]!).id);
+  const lookedAt = findLesson(lookedAtId, computer);
   const continueRef = useRef<HTMLAnchorElement>(null);
-  const needed = findLesson(lockedLesson?.needs ?? null);
+  const needed = findLesson(lockedLesson?.needs ?? null, computer);
 
   useEffect(() => {
     document.title = 'Advantage 360 Pro tutorial';
@@ -106,6 +114,7 @@ export function LessonsScreen({ progress, fullScreen, lockedLesson }: Props) {
   return (
     <div className={styles.screen}>
       <header className={styles.header}>
+        <ComputerSwitch />
         <FullScreenButton fullScreen={fullScreen} />
       </header>
       <main className={styles.main}>
@@ -119,14 +128,14 @@ export function LessonsScreen({ progress, fullScreen, lockedLesson }: Props) {
           )}
           {next ? (
             <a ref={continueRef} className="button" href={lessonHref(next)}>
-              {continueWords(next, progress.progress)}
+              {continueWords(next, progress.progress, computer)}
             </a>
           ) : (
             <p className={styles.intro}>
               You have finished every lesson. Open any of them to practise again.
             </p>
           )}
-          <LessonKeys lesson={lookedAt} />
+          {lookedAt && <LessonKeys lesson={lookedAt} />}
         </div>
 
         <div>
@@ -165,7 +174,7 @@ export function LessonsScreen({ progress, fullScreen, lockedLesson }: Props) {
                       key={lesson.id}
                       lesson={lesson}
                       progress={progress.progress}
-                      onLookAt={setLookedAt}
+                      onLookAt={({ id }) => setLookedAtId(id)}
                     />
                   ))}
                 </ol>
