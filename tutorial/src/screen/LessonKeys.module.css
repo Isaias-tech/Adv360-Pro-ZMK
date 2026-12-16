@@ -1,0 +1,25 @@
+/* Only where there is room beside the list. */
+.figure {
+  display: none;
+}
+
+.key {
+  fill: transparent;
+  stroke: var(--edge);
+  stroke-width: 0.04;
+}
+
+.used {
+  fill: var(--ink);
+}
+
+@media (min-width: 1200px) {
+  .figure {
+    display: grid;
+    gap: 8px;
+    width: 100%;
+    margin: 24px 0 0;
+    color: var(--ink-2);
+    font-size: 0.875rem;
+  }
+}

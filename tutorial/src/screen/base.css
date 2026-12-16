@@ -1,0 +1,205 @@
+:root {
+  color-scheme: light dark;
+
+  --desk: #e6eaed;
+  --sheet: #f6f8f9;
+  --case: #c3cbd1;
+  --cap: #fcfdfd;
+  --cap-mod: #e1e7eb;
+  --line: #aeb8c0;
+  --edge: #5f6c76;
+  --ink: #16212b;
+  --ink-2: #46545f;
+  --on-ink: #fcfdfd;
+  /* "This key, now", and nothing else. Always with an --ink outline: alone it is too faint on --case. */
+  --signal: #ffc21a;
+  --on-signal: #16212b;
+  --right: #17653a;
+  --right-bg: #d3ebdc;
+  --wrong: #a8201a;
+  --wrong-bg: #f8dad7;
+  --focus: #0b57c9;
+
+  --font-sign: Bahnschrift, 'DIN Alternate', 'Avenir Next', sans-serif;
+  --font-read: 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  --font-type: 'Cascadia Mono', Consolas, ui-monospace, monospace;
+
+  --size-ask: 1.75rem;
+  --size-title: 2rem;
+  --side: 20px;
+  /* Wide windows keep the content within 1440px. */
+  --page-side: max(var(--side), (100vw - 1440px) / 2);
+
+  --press-time: 80ms;
+  --move-time: 160ms;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --desk: #1c2630;
+    --sheet: #243039;
+    --case: #111920;
+    --cap: #34424e;
+    --cap-mod: #293640;
+    --line: #43525f;
+    --edge: #8494a1;
+    --ink: #eaf0f4;
+    --ink-2: #b1bec8;
+    --on-ink: #16212b;
+    --right: #7fd6a2;
+    --right-bg: #1d4731;
+    --wrong: #ffa69e;
+    --wrong-bg: #5a2523;
+    --focus: #8fbdff;
+  }
+}
+
+@media (min-width: 1200px) {
+  :root {
+    --size-ask: 2.25rem;
+    --size-title: 2.75rem;
+    --side: 32px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --press-time: 0ms;
+    --move-time: 0ms;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--desk);
+  color: var(--ink);
+  font: 400 1.0625rem / 1.6 var(--font-read);
+}
+
+h1,
+h2,
+h3,
+p,
+ol,
+ul,
+dl,
+dd {
+  margin: 0;
+  padding: 0;
+}
+
+ol,
+ul {
+  list-style: none;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-sign);
+  font-weight: 600;
+  font-stretch: 85%;
+  text-wrap: balance;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+kbd {
+  font-family: var(--font-sign);
+  font-weight: 600;
+}
+
+code {
+  font-family: var(--font-type);
+  font-size: 0.92em;
+  font-variant-ligatures: none;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.button,
+.button-secondary,
+.button-quiet {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ink);
+  font: 600 1rem / 1.2 var(--font-sign);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+.button:hover {
+  background: color-mix(in srgb, var(--ink) 86%, var(--desk));
+}
+
+.button-secondary {
+  border-color: var(--edge);
+}
+
+.button-quiet {
+  padding: 0 4px;
+  font-weight: 400;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.button-secondary:hover,
+.button-quiet:hover {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+
+.button:active,
+.button-secondary:active,
+.button-quiet:active {
+  translate: 0 1px;
+}
+
+/* The keyboard stays at the bottom of the window: what has the focus must not be behind it. */
+@media (min-height: 700px) {
+  :root:has([data-keyboard-dock]) {
+    scroll-padding-bottom: calc(42svh + 72px);
+  }
+}
+
+/* The first stop of the Tab key; out of sight until it has the focus. */
+.skip-link {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 2;
+}
+
+.skip-link:not(:focus) {
+  translate: 0 -200%;
+}

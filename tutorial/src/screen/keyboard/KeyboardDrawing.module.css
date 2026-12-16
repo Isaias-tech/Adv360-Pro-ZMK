@@ -1,0 +1,171 @@
+.frame {
+  container-type: inline-size;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.board {
+  --u: clamp(38px, min(100cqw / 18.6, 42svh / 8.4), var(--largest-key, 64px));
+
+  position: relative;
+  width: calc(var(--u) * 18.5);
+  height: calc(var(--u) * 8.35);
+  margin-inline: auto;
+}
+
+.case {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.case path {
+  fill: var(--case);
+  stroke: var(--case);
+  stroke-width: 0.4;
+  stroke-linejoin: round;
+}
+
+.keys {
+  position: absolute;
+  inset: calc(var(--u) * 0.25);
+}
+
+.key {
+  position: absolute;
+  padding: 1.5px;
+}
+
+.cap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border-radius: 5px;
+  background: var(--cap-mod);
+  box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--ink) 28%, var(--cap));
+  color: var(--ink);
+  font-family: var(--font-sign);
+  line-height: 1.1;
+  transition:
+    translate var(--press-time) ease-out,
+    background-color var(--move-time) ease-out;
+}
+
+.key[data-plain] .cap {
+  background: var(--cap);
+}
+
+.key[data-empty] .cap {
+  border: 1px solid color-mix(in srgb, var(--edge) 55%, transparent);
+  background: transparent;
+  box-shadow: none;
+}
+
+.sign {
+  font-size: max(12px, calc(var(--u) * 0.36));
+}
+
+.shifted {
+  font-size: max(12px, calc(var(--u) * 0.25));
+}
+
+.shifted + .sign {
+  font-size: max(12px, calc(var(--u) * 0.3));
+}
+
+.word {
+  font-size: clamp(12px, calc(var(--u) * 0.27), 14px);
+  font-stretch: 75%;
+}
+
+.hold {
+  font-size: 12px;
+  font-stretch: 75%;
+  font-weight: 600;
+}
+
+.mark {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 11px;
+  height: 11px;
+}
+
+.mark path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+}
+
+.key[data-look='target'] {
+  z-index: 1;
+}
+
+.key[data-look='target'] .cap {
+  outline: 3px solid var(--ink);
+  background: var(--signal);
+  box-shadow: none;
+  color: var(--on-signal);
+  font-weight: 600;
+}
+
+.key[data-look='held'] .cap {
+  translate: 0 2px;
+  background: var(--ink);
+  box-shadow: none;
+  color: var(--on-ink);
+}
+
+.key[data-look='right'],
+.key[data-look='wrong'] {
+  z-index: 2;
+}
+
+.key[data-look='right'] .cap {
+  translate: 0 2px;
+  outline: 3px solid var(--right);
+  background: var(--right-bg);
+  box-shadow: none;
+}
+
+.key[data-look='right'] .mark {
+  color: var(--right);
+}
+
+.key[data-look='wrong'] .cap {
+  outline: 3px solid var(--wrong);
+  background: var(--wrong-bg);
+  box-shadow: none;
+}
+
+.key[data-look='wrong'] .mark {
+  color: var(--wrong);
+}
+
+.key[data-look='never'] .cap {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--cap) 0 5px,
+    color-mix(in srgb, var(--wrong) 30%, var(--cap)) 5px 8px
+  );
+  font-weight: 600;
+}
+
+@media (forced-colors: active) {
+  .cap {
+    border: 1px solid CanvasText;
+  }
+
+  .key[data-look='target'] .cap,
+  .key[data-look='held'] .cap {
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
+}

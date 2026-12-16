@@ -1,0 +1,21 @@
+import { expect, test } from 'vitest';
+import type { KeyName } from '../keyboard/index.ts';
+import { columns } from './columns.ts';
+import { movedKeys } from './moved-keys.ts';
+import { lessonExercises } from './types.ts';
+
+test('every key that moved has an exercise that shows it', () => {
+  const shown = lessonExercises(movedKeys).flatMap((exercise) =>
+    exercise.kind === 'keys' && exercise.cue !== 'from-memory'
+      ? exercise.steps.map(({ key }) => key)
+      : [],
+  );
+  const moved: KeyName[] = [
+    'LEFT', 'RIGHT', 'UP', 'DOWN', 'LBKT', 'RBKT', 'GRAVE', 'CAPS', 'EQUAL', 'ESC',
+  ];
+  expect(shown).toEqual(expect.arrayContaining(moved));
+});
+
+test('it is longer than the home row lesson', () => {
+  expect(lessonExercises(movedKeys).length).toBeGreaterThan(lessonExercises(columns).length);
+});
