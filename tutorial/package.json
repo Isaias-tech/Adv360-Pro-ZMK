@@ -1,0 +1,39 @@
+{
+  "name": "advantage-360-tutorial",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Interactive tutorial for the Kinesis Advantage 360 Pro, built from this repository's keymap",
+  "type": "module",
+  "engines": {
+    "node": "^24.12.0 || ^26.0.0"
+  },
+  "scripts": {
+    "start": "npm run build && npm run preview",
+    "build": "vite build",
+    "preview": "vite preview",
+    "dev": "vite",
+    "check": "tsc",
+    "test": "vitest run",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@codemirror/commands": "6.11.2",
+    "@codemirror/language": "6.13.1",
+    "@codemirror/search": "6.7.3",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.44.3",
+    "@replit/codemirror-vim": "6.4.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "typescript": "7.0.2",
+    "vite": "8.4.4",
+    "vitest": "5.1.2"
+  }
+}

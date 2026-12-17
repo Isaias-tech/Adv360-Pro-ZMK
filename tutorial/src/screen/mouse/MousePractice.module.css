@@ -1,0 +1,90 @@
+.canvas {
+  display: flex;
+  flex-direction: column;
+  height: clamp(210px, 26svh, 380px);
+  overflow: hidden;
+  margin-top: 8px;
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+  background: var(--sheet);
+  user-select: none;
+  touch-action: none;
+}
+
+.canvas:focus {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.canvas[data-passed] {
+  border-color: var(--right);
+  box-shadow: inset 0 0 0 2px var(--right);
+}
+
+.drawing {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+}
+
+.drawing g {
+  transition: transform var(--move-time) ease-out;
+}
+
+.canvas[data-dragging] .drawing g {
+  transition: none;
+}
+
+.solid {
+  fill: var(--case);
+  stroke: var(--edge);
+}
+
+.card {
+  fill: var(--cap);
+  stroke: var(--edge);
+}
+
+.cardButton {
+  fill: var(--cap-mod);
+  stroke: var(--edge);
+}
+
+.name {
+  fill: var(--ink);
+  font: 600 20px var(--font-sign);
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.selection {
+  pointer-events: none;
+}
+
+.selection rect {
+  fill: var(--sheet);
+  stroke: var(--ink);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}
+
+.selection .outline {
+  fill: none;
+}
+
+.state {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 16px;
+  padding: 4px 12px;
+  border-top: 1px solid var(--line);
+  color: var(--ink-2);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.notice {
+  color: var(--ink);
+  font-weight: 600;
+}

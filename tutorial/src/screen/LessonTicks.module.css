@@ -1,0 +1,71 @@
+.progress {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  color: var(--ink-2);
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+.ticks {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.hit {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+button.hit {
+  cursor: pointer;
+}
+
+button.hit:hover .tick {
+  height: 14px;
+}
+
+.tick {
+  position: relative;
+  width: 18px;
+  height: 6px;
+  border: 1.5px solid var(--edge);
+}
+
+.tick[data-done] {
+  border-color: var(--ink);
+  background: var(--ink);
+}
+
+.tick[data-current] {
+  height: 18px;
+}
+
+/* Checked by the owner, not seen by the page. */
+.tick[data-done='self']::after {
+  position: absolute;
+  top: -8px;
+  left: calc(50% - 2px);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--ink);
+  content: '';
+}
+
+.bar {
+  width: 160px;
+  height: 8px;
+  accent-color: var(--ink);
+}
+
+@media (forced-colors: active) {
+  .tick[data-done] {
+    background: CanvasText;
+  }
+}

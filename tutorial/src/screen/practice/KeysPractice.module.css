@@ -1,0 +1,71 @@
+.run {
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 16px;
+  border-radius: 4px;
+}
+
+.run:focus-visible {
+  outline-offset: 6px;
+}
+
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.step {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--edge);
+  border-radius: 5px;
+  color: var(--ink-2);
+}
+
+.step[data-current] {
+  outline: 2px solid var(--ink);
+  border-color: var(--ink);
+  background: var(--sheet);
+  color: var(--ink);
+}
+
+.step[data-done] {
+  border-color: var(--right);
+  background: var(--right-bg);
+  color: var(--ink);
+}
+
+.step kbd {
+  padding: 2px 5px;
+  border-radius: 3px;
+  line-height: 1.3;
+}
+
+.step kbd + kbd {
+  margin-left: 6px;
+}
+
+.step kbd[data-held] {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+.check {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 10px;
+  height: 10px;
+}
+
+.check path {
+  fill: none;
+  stroke: var(--right);
+  stroke-width: 2.4;
+}
