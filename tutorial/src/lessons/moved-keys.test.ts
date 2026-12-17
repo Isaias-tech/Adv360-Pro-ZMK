@@ -5,16 +5,16 @@ import { columns } from './columns.ts';
 import { movedKeys } from './moved-keys.ts';
 import { lessonExercises } from './types.ts';
 
-test.each(COMPUTERS)('%s: every key that moved has an exercise that shows it', (computer) => {
+test.each(COMPUTERS)('%s: every key of the lesson has an exercise that shows it', (computer) => {
   const shown = lessonExercises(movedKeys(computer)).flatMap((exercise) =>
     exercise.kind === 'keys' && exercise.cue !== 'from-memory'
       ? exercise.steps.map(({ key }) => key)
       : [],
   );
-  const moved: KeyName[] = [
+  const taught: KeyName[] = [
     'LEFT', 'RIGHT', 'UP', 'DOWN', 'LBKT', 'RBKT', 'GRAVE', 'CAPS', 'EQUAL', 'ESC',
   ];
-  expect(shown).toEqual(expect.arrayContaining(moved));
+  expect(shown).toEqual(expect.arrayContaining(taught));
 });
 
 test.each(COMPUTERS)('%s: it is longer than the home row lesson', (computer) => {

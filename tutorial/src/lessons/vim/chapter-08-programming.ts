@@ -32,11 +32,11 @@ export const vimProgramming = (computer: Computer): Lesson => ({
       text: [
         paragraph(
           'Compilers name a line and a column, such as `cart.ts:12:20`. You know `12G` for the line. A ' +
-            'number and `|` go to the column. `|` is [BSLH] under your right little finger, in the row ' +
-            'above home, with the left Shift.',
+            'number and `|` go to the column. `|` is [BSLH] under your right little finger, in the ' +
+            'number row, with the left Shift.',
         ),
       ],
-      statements: [{ key: 'BSLH', hand: 'right', finger: 'pinky', place: 'row above home' }],
+      statements: [{ key: 'BSLH', hand: 'right', finger: 'pinky', place: 'number row' }],
       exercises: [
         {
           id: 'vim-error-position',

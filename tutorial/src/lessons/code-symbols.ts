@@ -132,11 +132,11 @@ export const codeSymbols: Lesson = {
       heading: 'Styles, commands and patterns',
       text: [
         words`The rest of the number row with Shift: ${code('#')} for a colour, ${code('%')} for a width, ${code('@')} for a rule or a package, ${code('^')} and ${code('$')} for a pattern.`,
-        words`${'BSLH'} is in the row above home, right of ${'P'}. Alone it is the backslash, with the left Shift the pipe.`,
+        words`${'BSLH'} is in the number row, right of ${'N0'}. Alone it is the backslash, with the left Shift the pipe.`,
       ],
       statements: [
-        { key: 'BSLH', hand: 'right', finger: 'pinky', place: 'row above home' },
-        { key: 'P', hand: 'right', finger: 'pinky', place: 'row above home' },
+        { key: 'BSLH', hand: 'right', finger: 'pinky', place: 'number row' },
+        { key: 'N0', hand: 'right', finger: 'pinky', place: 'number row' },
       ],
       exercises: [
         {

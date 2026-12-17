@@ -158,13 +158,13 @@ export const spanish = (computer: Computer): Lesson => ({
     {
       heading: 'Signs that open and close',
       text: [
-        words`The opening signs are on the ${'EQUAL'} key, left of ${'N1'}: ¿ alone, ¡ with the right ${'RSHFT'}. The closing ? is Shift with ${'MINUS'}, and ! is where it always was, on ${'N1'}.`,
+        words`The opening signs are on the ${'EQUAL'} key, in the lowest row of the left hand: ¿ alone, ¡ with the right ${'RSHFT'}. The closing ? is Shift with ${'MINUS'}, and ! is where it always was, on ${'N1'}.`,
         words`The other signs moved as well. The comma and the period stay; with Shift they are the semicolon and the colon. The dash is on ${'FSLH'}, the double quote on ${'N2'}, and the parentheses on ${'N8'} and ${'N9'}.`,
       ],
       statements: [
-        { key: 'EQUAL', hand: 'left', finger: 'pinky', place: 'number row' },
+        { key: 'EQUAL', hand: 'left', finger: 'ring', place: 'lowest row' },
         { key: 'N1', hand: 'left', finger: 'pinky', place: 'number row' },
-        { key: 'MINUS', hand: 'right', finger: 'pinky', place: 'number row' },
+        { key: 'MINUS', hand: 'right', finger: 'pinky', place: 'row above home' },
       ],
       exercises: [
         spanishText(computer, 'spanish-open-question', 'The sign that opens a question', '¿'),

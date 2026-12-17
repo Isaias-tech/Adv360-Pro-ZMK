@@ -32,8 +32,8 @@ export const vimStart = (computer: Computer): Lesson => ({
             'Insert mode, and you leave it as soon as you are done.',
         ),
         paragraph(
-          '`i` enters Insert mode before the cursor. [ESC] goes back to Normal mode: it is where ' +
-            'Caps usually is, beside A, under your left little finger. The word under the text ' +
+          '`i` enters Insert mode before the cursor. [ESC] goes back to Normal mode: it is in ' +
+            'the number row, left of 1, under your left little finger. The word under the text ' +
             'always says which mode you are in.',
         ),
         paragraph(
@@ -46,12 +46,12 @@ export const vimStart = (computer: Computer): Lesson => ({
         ),
         paragraph(
           'If you are stuck, [F1] shows a hint, and pressed again, the keys. It is on the Fn layer: ' +
-            'hold the right Fn, at the outer end of the lowest row, and press [EQUAL], left of 1.',
+            'hold the right Fn, at the outer end of the lowest row, and press [ESC], left of 1.',
         ),
       ],
       statements: [
-        { key: 'ESC', hand: 'left', finger: 'pinky', place: 'home row' },
-        { key: 'A', hand: 'left', finger: 'pinky', place: 'home row' },
+        { key: 'ESC', hand: 'left', finger: 'pinky', place: 'number row' },
+        { key: 'N1', hand: 'left', finger: 'pinky', place: 'number row' },
       ],
       exercises: [
         {

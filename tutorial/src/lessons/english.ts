@@ -38,13 +38,13 @@ export const english: Lesson = {
     {
       heading: 'Apostrophes, quotes and dashes',
       text: [
-        words`English needs ${'SQT'} all the time: it is beside ${'SEMI'}. The dash is right of ${'N0'}. The colon is Shift with ${'SEMI'}, and the double quote is Shift with ${'SQT'}.`,
+        words`English needs ${'SQT'} all the time: it is beside ${'SEMI'}. The dash is right of ${'P'}. The colon is Shift with ${'SEMI'}, and the double quote is Shift with ${'SQT'}.`,
       ],
       statements: [
         { key: 'SQT', hand: 'right', finger: 'pinky', place: 'home row' },
         { key: 'SEMI', hand: 'right', finger: 'pinky', place: 'home row' },
-        { key: 'MINUS', hand: 'right', finger: 'pinky', place: 'number row' },
-        { key: 'N0', hand: 'right', finger: 'pinky', place: 'number row' },
+        { key: 'MINUS', hand: 'right', finger: 'pinky', place: 'row above home' },
+        { key: 'P', hand: 'right', finger: 'pinky', place: 'row above home' },
       ],
       exercises: [
         {

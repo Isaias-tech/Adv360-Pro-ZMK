@@ -49,7 +49,7 @@ export type Statement =
   | { missingKey: string }
   /**
    * On the layer with the id `layer`, the key that sends `at` on the base layer does `does`, as
-   * written in the keymap: `{ layer: 'fn', at: 'EQUAL', does: '&kp F1' }`.
+   * written in the keymap: `{ layer: 'fn', at: 'ESC', does: '&kp F1' }`.
    */
   | { layer: string; at: KeyName; does: string }
   /** The keys that turn a layer on: one `hand` and `place` each. */

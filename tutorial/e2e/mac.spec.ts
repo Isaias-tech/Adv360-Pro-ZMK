@@ -31,9 +31,9 @@ test('Caps passes with the press that turns it on and the release that turns it 
   await openOnMac(page, 'moved-keys', 'mac-modifiers', 'caps');
   await expect(page.getByRole('application')).toBeFocused();
   await page.keyboard.down('CapsLock');
-  await expect(page.getByRole('img', { name: 'done' })).toHaveCount(1);
+  await expect(page.getByRole('img', { name: 'done', exact: true })).toHaveCount(1);
   await page.keyboard.up('CapsLock');
-  await expect(page.getByRole('heading', { name: 'The key left of 1' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'The key below X' })).toBeVisible();
 });
 
 test('a click reaches inside with Cmd, and not with Control', async ({ page }) => {

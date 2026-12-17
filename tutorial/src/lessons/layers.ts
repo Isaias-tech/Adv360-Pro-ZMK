@@ -27,7 +27,7 @@ export const layers = (computer: Computer): Lesson => ({
       text: [
         words`A layer gives the same keys another meaning. The keyboard does that by itself: the page cannot see Fn, Kp or Mod, only the key they make.`,
         words`Fn is in both lower outer corners, under the little fingers. Hold it with the hand that does not press the key.`,
-        words`The function keys are one place to the left of their numbers: F1 is on ${'EQUAL'}, F2 on ${'N1'}, and so on to F6 on ${'N5'}. On the right half, F7 is on ${'N6'} and F12 on ${'MINUS'}.`,
+        words`The function keys are one place to the left of their numbers: F1 is on ${'ESC'}, F2 on ${'N1'}, and so on to F6 on ${'N5'}. On the right half, F7 is on ${'N6'} and F12 on ${'BSLH'}.`,
         ...forComputer(computer, {
           windows: [],
           mac: [
@@ -43,11 +43,11 @@ export const layers = (computer: Computer): Lesson => ({
             { hand: 'right', place: 'lowest row' },
           ],
         },
-        { layer: 'fn', at: 'EQUAL', does: '&kp F1' },
+        { layer: 'fn', at: 'ESC', does: '&kp F1' },
         { layer: 'fn', at: 'N1', does: '&kp F2' },
         { layer: 'fn', at: 'N5', does: '&kp F6' },
         { layer: 'fn', at: 'N6', does: '&kp F7' },
-        { layer: 'fn', at: 'MINUS', does: '&kp F12' },
+        { layer: 'fn', at: 'BSLH', does: '&kp F12' },
       ],
       exercises: [
         {
@@ -142,7 +142,7 @@ export const layers = (computer: Computer): Lesson => ({
         words`Mod with ${'LGUI'}, under your right thumb, clears the current Bluetooth pairing. You would have to pair the keyboard again.`,
         words`Mod with ${'N1'} to ${'N5'} changes to another Bluetooth profile, so the computer stops hearing the keyboard. The profile you use now is one of those five: press its number to come back.`,
         words`Mod with the innermost key beside ${'T'}, or the one beside ${'Y'}, starts the bootloader. The keyboard then waits for new firmware and does not type.`,
-        words`Mod with ${'ESC'} unlocks Studio, which lets a program change the keys.`,
+        words`Mod with ${'CAPS'} unlocks Studio, which lets a program change the keys.`,
         words`No exercise asks for any of these. The safe ones: Mod with ${'ENTER'} turns the key lights on and off, with ${'UP'} and ${'DOWN'} it makes them brighter and darker, and with ${'V'} it types the version of the firmware.`,
       ],
       statements: [
@@ -150,7 +150,7 @@ export const layers = (computer: Computer): Lesson => ({
         { layer: 'mod', at: 'LGUI', does: '&bt BT_CLR' },
         { layer: 'mod', at: 'N1', does: '&bt BT_SEL 0' },
         { layer: 'mod', at: 'N5', does: '&bt BT_SEL 4' },
-        { layer: 'mod', at: 'ESC', does: '&studio_unlock' },
+        { layer: 'mod', at: 'CAPS', does: '&studio_unlock' },
         { layer: 'mod', at: 'ENTER', does: '&bl BL_TOG' },
         { layer: 'mod', at: 'UP', does: '&bl BL_INC' },
         { layer: 'mod', at: 'DOWN', does: '&bl BL_DEC' },

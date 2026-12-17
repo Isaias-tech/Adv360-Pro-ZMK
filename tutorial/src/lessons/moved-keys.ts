@@ -76,13 +76,14 @@ export const movedKeys = (computer: Computer): Lesson => ({
     {
       heading: 'Esc and Caps',
       text: [
-        words`${'ESC'} is beside ${'A'}, where Caps usually is. Your little finger reaches it without moving your hand. That will matter in Vim.`,
-        words`${'CAPS'} went down to the lowest row, beside ${'LEFT'}. If your text comes out in capitals, that is the key to press again.`,
+        words`${'ESC'} is in the number row, left of ${'N1'}, where the backtick usually is. Your little finger goes up two rows for it and comes back to ${'A'}. That will matter in Vim.`,
+        words`${'CAPS'} is beside ${'A'}, where it usually is. If your text comes out in capitals, that is the key to press again.`,
       ],
       statements: [
-        { key: 'ESC', hand: 'left', finger: 'pinky', place: 'home row' },
+        { key: 'ESC', hand: 'left', finger: 'pinky', place: 'number row' },
+        { key: 'N1', hand: 'left', finger: 'pinky', place: 'number row' },
         { key: 'A', hand: 'left', finger: 'pinky', place: 'home row' },
-        { key: 'CAPS', hand: 'left', finger: 'ring', place: 'lowest row' },
+        { key: 'CAPS', hand: 'left', finger: 'pinky', place: 'home row' },
       ],
       exercises: [
         {
@@ -103,19 +104,19 @@ export const movedKeys = (computer: Computer): Lesson => ({
     {
       heading: 'Equals and backtick',
       text: [
-        words`${'EQUAL'} is in the number row, left of ${'N1'}. On most keyboards it is at the other end of that row, so this one takes a few days.`,
-        words`${'GRAVE'} is in the lowest row, under your left little finger. Hold the right ${'RSHFT'} to make them ${code('+')} and ${code('~')}.`,
+        words`${'EQUAL'} is in the lowest row, beside ${'LEFT'}, under your left ring finger. On most keyboards it is at the right end of the number row, so this one takes a few days.`,
+        words`${'GRAVE'} is beside it, under your left little finger. Hold the right ${'RSHFT'} to make them ${code('+')} and ${code('~')}.`,
       ],
       statements: [
-        { key: 'EQUAL', hand: 'left', finger: 'pinky', place: 'number row' },
+        { key: 'EQUAL', hand: 'left', finger: 'ring', place: 'lowest row' },
         { key: 'GRAVE', hand: 'left', finger: 'pinky', place: 'lowest row' },
       ],
       exercises: [
         {
           id: 'equal',
           kind: 'keys',
-          ask: 'The key left of 1',
-          steps: keys('EQUAL', 'N1', 'EQUAL', 'N1'),
+          ask: 'The key below X',
+          steps: keys('X', 'EQUAL', 'X', 'EQUAL'),
         },
         {
           id: 'grave',
@@ -173,7 +174,7 @@ export const movedKeys = (computer: Computer): Lesson => ({
         {
           id: 'moved-memory',
           kind: 'keys',
-          ask: 'Every key that moved',
+          ask: 'The keys of this lesson',
           cue: 'from-memory',
           steps: keys('ESC', 'LEFT', 'LBKT', 'EQUAL', 'UP', 'GRAVE', 'RBKT', 'DOWN', 'RIGHT', 'ESC'),
         },

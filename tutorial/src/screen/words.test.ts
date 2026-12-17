@@ -69,7 +69,7 @@ describe('the words of a mistake', () => {
 
   test('say where Caps is', () => {
     expect(mistakeWords({ reason: 'caps-on', at: 0 }, context)).toContain(
-      'Press Caps, lowest row of the left hand, to turn it off',
+      'Press Caps, home row of the left hand, to turn it off',
     );
   });
 
